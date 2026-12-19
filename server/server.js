@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import express from 'express';
 import './dbConnect.js';
+import userRoutes from './routes/userRoutes.js';
 
 dotenv.config();
 
@@ -14,6 +15,7 @@ app.get("/", (req, res) => {
 });
 
 // routes
+app.use("/api/users", userRoutes);
 
 // set port, listen for requests
 const PORT = process.env.PORT || 8080;

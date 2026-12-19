@@ -1,0 +1,24 @@
+import express from 'express';
+import { userController } from '../controllers/index.js';
+
+const router = express.Router();
+// Adds a GET route to return all users
+router.get('/', (req, res) => {
+  userController.getUsers(res);
+})
+// Adds a POST route to create a new user
+router.post('/create', (req, res) => {
+  userController.createUser(req, res);
+})
+
+// Adds a PATCH route to update an existing user
+router.patch('/:userId', (req, res) => {
+  userController.updateUser(req, res);
+})
+
+// Adds a DELETE route to delete an existing user
+router.delete('/:userId', (req, res) => {
+  userController.deleteUser(req, res);
+})
+
+export default router;
