@@ -1,22 +1,21 @@
 'use strict';
 import 'dotenv/config';
 import mongoose from 'mongoose';
-// if the connection fails, try 127.0.0.1 instead of localhost below
+// Use 127.0.0.1 instead of localhost if local MongoDB resolution fails.
 const uri =
   process.env.DB_URI || 'mongodb://localhost/vocabBuddyDB';
-// Connect to MongoDB
-mongoose
-  .connect(uri)
-  .then(() => console.log('MongoDB Connected'))
-  .catch((error) =>
-    console.log(`MongoDB Error: ${error.message}`)
-  );
-
 const db = mongoose.connection;
-// Bind connection to error event (to get notification of connection errors)
+// Log connection errors that occur after the initial connection attempt
 db.on(
   'error',
   console.error.bind(console, 'MongoDB connection error:')
 );
 
+// Connect before the server starts so requests never run without a database
+const connectToDatabase = async () => {
+  await mongoose.connect(uri);
+  console.log('MongoDB Connected');
+};
+
 export default mongoose;
+export { connectToDatabase };
