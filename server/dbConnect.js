@@ -1,4 +1,3 @@
-'use strict';
 import 'dotenv/config';
 import mongoose from 'mongoose';
 // Use 127.0.0.1 instead of localhost if local MongoDB resolution fails.

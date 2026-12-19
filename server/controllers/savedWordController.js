@@ -1,4 +1,3 @@
-'use strict';
 import mongoose from 'mongoose';
 import { SavedWord, User } from '../models/index.js'
 
