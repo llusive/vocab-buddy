@@ -1,8 +1,19 @@
 import mongoose from 'mongoose';
 
 const Schema = mongoose.Schema;
+
+const definitionSchema = new mongoose.Schema({
+  definition: { type: String, required: true },
+  example: { type: String }
+});
+
 const savedWordSchema = new Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true },
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'user',
+    required: true },
+  word: { type: String, required: true, trim: true },
+  definitions: [definitionSchema],
   createdAt: { type: Date, default: Date.now }
 });
 
