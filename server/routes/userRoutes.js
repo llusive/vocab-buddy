@@ -16,6 +16,11 @@ router.patch('/:userId', (req, res) => {
   userController.updateUser(req, res);
 })
 
+// Adds a PATCH route to update a user's password
+router.patch('/:userId/password', (req, res) => {
+  userController.updatePassword(req, res);
+})
+
 // Adds a DELETE route to delete an existing user
 router.delete('/:userId', (req, res) => {
   userController.deleteUser(req, res);

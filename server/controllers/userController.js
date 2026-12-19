@@ -35,7 +35,15 @@ const updateUser = (req, res) => {
     return res.status(400).send({ result: 400, error: 'Invalid user ID' });
   }
 
-  User.findByIdAndUpdate(req.params.userId, { ...req.body, updatedAt: new Date() }, { new: true, runValidators: true })
+  const { password, ...profileUpdates } = req.body;
+  if (password !== undefined) {
+    return res.status(400).send({
+      result: 400,
+      error: 'Use the password update endpoint'
+    });
+  }
+
+  User.findByIdAndUpdate(req.params.userId, { ...profileUpdates, updatedAt: new Date() }, { new: true, runValidators: true })
     .select('-password')
     .then(user => {
       if (!user) {
@@ -48,6 +56,48 @@ const updateUser = (req, res) => {
       res.status(500).send({ result: 500, error: err.message });
     });
 }
+
+const updatePassword = (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.userId)) {
+    return res.status(400).send({ result: 400, error: 'Invalid user ID' });
+  }
+
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword) {
+    return res.status(400).send({
+      result: 400,
+      error: 'Current password and new password are required'
+    });
+  }
+
+  User.findById(req.params.userId)
+    .select('+password')
+    .then(async user => {
+      if (!user) {
+        return res.status(404).send({ result: 404, error: 'User not found' });
+      }
+
+      const passwordMatches = await user.comparePassword(currentPassword);
+      if (!passwordMatches) {
+        return res.status(401).send({
+          result: 401,
+          error: 'Current password is incorrect'
+        });
+      }
+
+      user.password = newPassword;
+      await user.save();
+
+      res.status(200).send({
+        result: 200,
+        data: getPublicUser(user)
+      });
+    })
+    .catch(err => {
+      console.log(err);
+      res.status(500).send({ result: 500, error: err.message });
+    });
+};
 
 const deleteUser = (req, res) => {
   // deletes an existing user
@@ -70,5 +120,5 @@ const deleteUser = (req, res) => {
 }
 
 export {
-  getUsers, createUser, updateUser, deleteUser
+  getUsers, createUser, updateUser, updatePassword, deleteUser
 }
