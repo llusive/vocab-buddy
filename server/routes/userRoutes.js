@@ -4,6 +4,11 @@ import { authenticate } from '../middleware/auth.js';
 
 const router = express.Router();
 
+// Adds a GET route to return the authenticated user
+router.get('/me', authenticate, (req, res) => {
+  userController.getCurrentUser(req, res);
+})
+
 // Adds a GET route to return all users
 router.get('/', (req, res) => {
   userController.getUsers(res);

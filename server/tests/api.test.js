@@ -56,6 +56,14 @@ test('logs in, protects profile updates, and logs out', async () => {
   assert.equal(login.body.data.password, undefined);
   assert.ok(login.headers['set-cookie']);
 
+  const unauthorizedCurrentUser = await request(app).get('/api/users/me');
+  assert.equal(unauthorizedCurrentUser.status, 401);
+
+  const currentUser = await agent.get('/api/users/me');
+  assert.equal(currentUser.status, 200);
+  assert.equal(currentUser.body.data._id, user._id);
+  assert.equal(currentUser.body.data.password, undefined);
+
   const wrongLogin = await request(app)
     .post('/api/users/login')
     .send({

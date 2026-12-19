@@ -46,6 +46,22 @@ const getUsers = (res) => {
       sendDatabaseError(res, err);
     })
 }
+
+const getCurrentUser = (req, res) => {
+  User.findById(req.userId)
+    .select('-password')
+    .then(user => {
+      if (!user) {
+        return res.status(404).send({ result: 404, error: 'User not found' });
+      }
+
+      res.status(200).send({ result: 200, data: user });
+    })
+    .catch(err => {
+      sendDatabaseError(res, err);
+    });
+};
+
 const createUser = (req, res) => {
   // creates a new user using JSON data POSTed in request body
   new User(req.body).save()
@@ -210,5 +226,5 @@ const deleteUser = (req, res) => {
 }
 
 export {
-  getUsers, createUser, loginUser, logoutUser, updateUser, updatePassword, deleteUser
+  getUsers, getCurrentUser, createUser, loginUser, logoutUser, updateUser, updatePassword, deleteUser
 }
