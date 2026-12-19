@@ -9,7 +9,7 @@ const getPublicUser = (user) => {
   return publicUser;
 };
 
-const sendDatabaseError = (res, err) => {
+const sendDatabaseError = (res, err, next) => {
   if (err?.code === 11000) {
     return res.status(409).send({
       result: 409,
@@ -24,8 +24,7 @@ const sendDatabaseError = (res, err) => {
     });
   }
 
-  console.log(err);
-  return res.status(500).send({ result: 500, error: err.message });
+  return next(err);
 };
 
 const ensureUserOwnership = (req, res) => {
@@ -37,17 +36,17 @@ const ensureUserOwnership = (req, res) => {
   return true;
 };
 
-const getUsers = (res) => {
+const getUsers = (req, res, next) => {
   // finds all users
   User.find({})
     .select('-password')
     .then(data => res.status(200).send({ result: 200, data: data }))
     .catch(err => {
-      sendDatabaseError(res, err);
+      sendDatabaseError(res, err, next);
     })
 }
 
-const getCurrentUser = (req, res) => {
+const getCurrentUser = (req, res, next) => {
   User.findById(req.userId)
     .select('-password')
     .then(user => {
@@ -58,20 +57,20 @@ const getCurrentUser = (req, res) => {
       res.status(200).send({ result: 200, data: user });
     })
     .catch(err => {
-      sendDatabaseError(res, err);
+      sendDatabaseError(res, err, next);
     });
 };
 
-const createUser = (req, res) => {
+const createUser = (req, res, next) => {
   // creates a new user using JSON data POSTed in request body
   new User(req.body).save()
     .then(user => res.status(201).send({ result: 201, data: getPublicUser(user) }))
     .catch(err => {
-      sendDatabaseError(res, err);
+      sendDatabaseError(res, err, next);
     })
 }
 
-const loginUser = async (req, res) => {
+const loginUser = async (req, res, next) => {
   const { emailAddress, password } = req.body || {};
 
   if (!emailAddress || !password) {
@@ -109,8 +108,7 @@ const loginUser = async (req, res) => {
       data: getPublicUser(user)
     });
   } catch (err) {
-    console.log(err);
-    res.status(500).send({ result: 500, error: err.message });
+    next(err);
   }
 };
 
@@ -124,7 +122,7 @@ const logoutUser = (req, res) => {
   res.status(200).send({ result: 200, message: 'Logged out' });
 };
 
-const updateUser = (req, res) => {
+const updateUser = (req, res, next) => {
   // updates the user matching the ID from the param using JSON data POSTed in request body
   if (!mongoose.isValidObjectId(req.params.userId)) {
     return res.status(400).send({ result: 400, error: 'Invalid user ID' });
@@ -151,11 +149,11 @@ const updateUser = (req, res) => {
       res.status(200).send({ result: 200, data: user });
     })
     .catch(err => {
-      sendDatabaseError(res, err);
+      sendDatabaseError(res, err, next);
     });
 }
 
-const updatePassword = (req, res) => {
+const updatePassword = (req, res, next) => {
   if (!mongoose.isValidObjectId(req.params.userId)) {
     return res.status(400).send({ result: 400, error: 'Invalid user ID' });
   }
@@ -196,12 +194,11 @@ const updatePassword = (req, res) => {
       });
     })
     .catch(err => {
-      console.log(err);
-      res.status(500).send({ result: 500, error: err.message });
+      next(err);
     });
 };
 
-const deleteUser = (req, res) => {
+const deleteUser = (req, res, next) => {
   // deletes an existing user
   if (!mongoose.isValidObjectId(req.params.userId)) {
     return res.status(400).send({ result: 400, error: 'Invalid user ID' });
@@ -220,8 +217,7 @@ const deleteUser = (req, res) => {
       res.status(200).send({ result: 200, data: user });
     })
     .catch(err => {
-      console.log(err);
-      res.status(500).send({ result: 500, error: err.message });
+      next(err);
     });
 }
 

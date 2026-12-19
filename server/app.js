@@ -24,4 +24,24 @@ app.get("/", (req, res) => {
 app.use("/api/users", userRoutes);
 app.use("/api/savedWords", savedWordRoutes);
 
+app.use((req, res) => {
+  res.status(404).send({
+    result: 404,
+    error: 'Route not found'
+  });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  res.status(500).send({
+    result: 500,
+    error: 'Internal server error'
+  });
+});
+
 export default app;

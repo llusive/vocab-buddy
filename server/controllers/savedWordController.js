@@ -2,16 +2,15 @@
 import mongoose from 'mongoose';
 import { SavedWord, User } from '../models/index.js'
 
-const getSavedWords = (req, res) => {
+const getSavedWords = (req, res, next) => {
   // finds all saved words
   SavedWord.find({ userId: req.userId })
     .then(words => res.status(200).send({ result: 200, data: words }))
     .catch(err => {
-      console.log(err);
-      res.status(500).send({ result: 500, error: err.message })
+      next(err);
     })
 }
-const createSavedWord = async (req, res) => {
+const createSavedWord = async (req, res, next) => {
   // creates a new saved word using JSON data POSTed in request body
   const userId = req.body?.userId;
 
@@ -36,12 +35,11 @@ const createSavedWord = async (req, res) => {
 
     res.status(201).send({ result: 201, data: savedWord });
   } catch (err) {
-    console.log(err);
-    res.status(500).send({ result: 500, error: err.message })
+    next(err);
   }
 }
 
-const deleteSavedWord = (req, res) => {
+const deleteSavedWord = (req, res, next) => {
   // deletes an existing saved word
   if (!mongoose.isValidObjectId(req.params.savedWordId)) {
     return res.status(400).send({ result: 400, error: 'Invalid saved word ID' });
@@ -58,8 +56,7 @@ const deleteSavedWord = (req, res) => {
       res.status(200).send({ result: 200, data: savedWord });
     })
     .catch(err => {
-      console.log(err);
-      res.status(500).send({ result: 500, error: err.message });
+      next(err);
     });
 }
 

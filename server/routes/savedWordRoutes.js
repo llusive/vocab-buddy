@@ -4,17 +4,17 @@ import { authenticate } from '../middleware/auth.js';
 
 const router = express.Router();
 // Adds a GET route to return all saved words
-router.get('/', authenticate, (req, res) => {
-  savedWordController.getSavedWords(req, res);
+router.get('/', authenticate, (req, res, next) => {
+  savedWordController.getSavedWords(req, res, next);
 })
 // Adds a POST route to create a saved word
-router.post('/create', authenticate, (req, res) => {
-  savedWordController.createSavedWord(req, res);
+router.post('/create', authenticate, (req, res, next) => {
+  savedWordController.createSavedWord(req, res, next);
 })
 
 // Adds a DELETE route to delete an existing saved word
-router.delete('/:savedWordId', authenticate, (req, res) => {
-  savedWordController.deleteSavedWord(req, res);
+router.delete('/:savedWordId', authenticate, (req, res, next) => {
+  savedWordController.deleteSavedWord(req, res, next);
 })
 
 export default router;
