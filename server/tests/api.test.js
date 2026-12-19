@@ -1,0 +1,310 @@
+import assert from 'node:assert/strict';
+import { after, before, beforeEach, test } from 'node:test';
+import mongoose from 'mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import request from 'supertest';
+import app from '../app.js';
+import User from '../models/user.js';
+
+let mongoServer;
+
+const createUser = async (emailAddress = 'test@example.com') => {
+  const response = await request(app)
+    .post('/api/users/create')
+    .send({
+      firstName: 'Test',
+      lastName: 'User',
+      emailAddress,
+      password: 'test-password'
+    });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.password, undefined);
+  return response.body.data;
+};
+
+before(async () => {
+  process.env.JWT_SECRET = 'test-jwt-secret';
+  process.env.NODE_ENV = 'test';
+
+  mongoServer = await MongoMemoryServer.create();
+  await mongoose.connect(mongoServer.getUri());
+});
+
+beforeEach(async () => {
+  await mongoose.connection.dropDatabase();
+  await mongoose.connection.syncIndexes();
+});
+
+after(async () => {
+  await mongoose.disconnect();
+  await mongoServer.stop();
+});
+
+test('logs in, protects profile updates, and logs out', async () => {
+  const user = await createUser();
+  const agent = request.agent(app);
+
+  const login = await agent
+    .post('/api/users/login')
+    .send({
+      emailAddress: user.emailAddress,
+      password: 'test-password'
+    });
+
+  assert.equal(login.status, 200);
+  assert.equal(login.body.data.password, undefined);
+  assert.ok(login.headers['set-cookie']);
+
+  const wrongLogin = await request(app)
+    .post('/api/users/login')
+    .send({
+      emailAddress: user.emailAddress,
+      password: 'wrong-password'
+    });
+
+  assert.equal(wrongLogin.status, 401);
+
+  const unauthorized = await request(app)
+    .patch(`/api/users/${user._id}`)
+    .send({ firstName: 'Unauthorized' });
+
+  assert.equal(unauthorized.status, 401);
+
+  const update = await agent
+    .patch(`/api/users/${user._id}`)
+    .send({ firstName: 'Updated' });
+
+  assert.equal(update.status, 200);
+  assert.equal(update.body.data.firstName, 'Updated');
+  assert.equal(update.body.data.password, undefined);
+
+  const logout = await agent.post('/api/users/logout');
+  assert.equal(logout.status, 200);
+
+  const afterLogout = await agent
+    .patch(`/api/users/${user._id}`)
+    .send({ firstName: 'After logout' });
+
+  assert.equal(afterLogout.status, 401);
+});
+
+test('rejects profile updates for a different authenticated user', async () => {
+  const user = await createUser();
+  const otherUser = await createUser('other@example.com');
+  const agent = request.agent(app);
+
+  await agent
+    .post('/api/users/login')
+    .send({
+      emailAddress: user.emailAddress,
+      password: 'test-password'
+    });
+
+  const response = await agent
+    .patch(`/api/users/${otherUser._id}`)
+    .send({ firstName: 'Forbidden' });
+
+  assert.equal(response.status, 403);
+});
+
+test('returns errors for duplicate emails and invalid profile fields', async () => {
+  const user = await createUser();
+  const duplicate = await request(app)
+    .post('/api/users/create')
+    .send({
+      firstName: 'Duplicate',
+      lastName: 'User',
+      emailAddress: user.emailAddress,
+      password: 'test-password'
+    });
+
+  assert.equal(duplicate.status, 409);
+
+  const agent = request.agent(app);
+  await agent
+    .post('/api/users/login')
+    .send({
+      emailAddress: user.emailAddress,
+      password: 'test-password'
+    });
+
+  const invalidProfile = await agent
+    .patch(`/api/users/${user._id}`)
+    .send({ firstName: '' });
+
+  assert.equal(invalidProfile.status, 400);
+});
+
+test('updates a password through the dedicated endpoint', async () => {
+  const user = await createUser();
+  const agent = request.agent(app);
+
+  await agent
+    .post('/api/users/login')
+    .send({
+      emailAddress: user.emailAddress,
+      password: 'test-password'
+    });
+
+  const response = await agent
+    .patch(`/api/users/${user._id}/password`)
+    .send({
+      currentPassword: 'test-password',
+      newPassword: 'new-password'
+    });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.password, undefined);
+
+  const missingField = await agent
+    .patch(`/api/users/${user._id}/password`)
+    .send({ currentPassword: 'new-password' });
+
+  assert.equal(missingField.status, 400);
+
+  const wrongPassword = await agent
+    .patch(`/api/users/${user._id}/password`)
+    .send({
+      currentPassword: 'test-password',
+      newPassword: 'another-password'
+    });
+
+  assert.equal(wrongPassword.status, 401);
+});
+
+test('stores hashed passwords and compares them correctly', async () => {
+  const user = await createUser();
+  const storedUser = await User.findById(user._id).select('+password');
+
+  assert.notEqual(storedUser.password, 'test-password');
+  assert.equal(await storedUser.comparePassword('test-password'), true);
+  assert.equal(await storedUser.comparePassword('wrong-password'), false);
+});
+
+test('validates a saved word user ID', async () => {
+  const user = await createUser();
+  const agent = request.agent(app);
+
+  await agent
+    .post('/api/users/login')
+    .send({
+      emailAddress: user.emailAddress,
+      password: 'test-password'
+    });
+
+  const invalidId = await agent
+    .post('/api/savedWords/create')
+    .send({ userId: 'invalid-id', word: 'test' });
+
+  assert.equal(invalidId.status, 400);
+
+  const unknownUser = await agent
+    .post('/api/savedWords/create')
+    .send({
+      userId: '507f1f77bcf86cd799439011',
+      word: 'test'
+    });
+
+  assert.equal(unknownUser.status, 404);
+});
+
+test('creates a saved word for an existing user', async () => {
+  const user = await createUser();
+  const agent = request.agent(app);
+
+  await agent
+    .post('/api/users/login')
+    .send({
+      emailAddress: user.emailAddress,
+      password: 'test-password'
+    });
+
+  const response = await agent
+    .post('/api/savedWords/create')
+    .send({
+      userId: user._id,
+      word: 'serendipity',
+      definitions: [{
+        definition: 'A fortunate discovery',
+        example: 'It was serendipity.'
+      }]
+    });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.userId, user._id);
+  assert.equal(response.body.data.word, 'serendipity');
+  assert.equal(response.body.data.definitions.length, 1);
+});
+
+test('protects saved-word endpoints and filters results by user', async () => {
+  const firstUser = await createUser('first@example.com');
+  const secondUser = await createUser('second@example.com');
+  const firstAgent = request.agent(app);
+  const secondAgent = request.agent(app);
+
+  await firstAgent
+    .post('/api/users/login')
+    .send({
+      emailAddress: firstUser.emailAddress,
+      password: 'test-password'
+    });
+
+  await secondAgent
+    .post('/api/users/login')
+    .send({
+      emailAddress: secondUser.emailAddress,
+      password: 'test-password'
+    });
+
+  const unauthorized = await request(app).get('/api/savedWords');
+  assert.equal(unauthorized.status, 401);
+
+  const unauthorizedCreate = await request(app)
+    .post('/api/savedWords/create')
+    .send({ userId: firstUser._id, word: 'unauthorized' });
+
+  assert.equal(unauthorizedCreate.status, 401);
+
+  const unauthorizedDelete = await request(app)
+    .delete('/api/savedWords/507f1f77bcf86cd799439011');
+
+  assert.equal(unauthorizedDelete.status, 401);
+
+  const firstWord = await firstAgent
+    .post('/api/savedWords/create')
+    .send({
+      userId: firstUser._id,
+      word: 'first-word'
+    });
+
+  await secondAgent
+    .post('/api/savedWords/create')
+    .send({
+      userId: secondUser._id,
+      word: 'second-word'
+    });
+
+  const firstList = await firstAgent.get('/api/savedWords');
+  assert.equal(firstList.status, 200);
+  assert.deepEqual(
+    firstList.body.data.map(word => word.word),
+    ['first-word']
+  );
+
+  const secondList = await secondAgent.get('/api/savedWords');
+  assert.deepEqual(
+    secondList.body.data.map(word => word.word),
+    ['second-word']
+  );
+
+  const forbiddenDelete = await secondAgent
+    .delete(`/api/savedWords/${firstWord.body.data._id}`);
+
+  assert.equal(forbiddenDelete.status, 404);
+
+  const deleteResponse = await firstAgent
+    .delete(`/api/savedWords/${firstWord.body.data._id}`);
+
+  assert.equal(deleteResponse.status, 200);
+});

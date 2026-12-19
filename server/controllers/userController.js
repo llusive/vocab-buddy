@@ -9,6 +9,25 @@ const getPublicUser = (user) => {
   return publicUser;
 };
 
+const sendDatabaseError = (res, err) => {
+  if (err?.code === 11000) {
+    return res.status(409).send({
+      result: 409,
+      error: 'Email address already exists'
+    });
+  }
+
+  if (err?.name === 'ValidationError' || err?.name === 'CastError') {
+    return res.status(400).send({
+      result: 400,
+      error: err.message
+    });
+  }
+
+  console.log(err);
+  return res.status(500).send({ result: 500, error: err.message });
+};
+
 const ensureUserOwnership = (req, res) => {
   if (req.userId !== req.params.userId) {
     res.status(403).send({ result: 403, error: 'Not authorized' });
@@ -24,8 +43,7 @@ const getUsers = (res) => {
     .select('-password')
     .then(data => res.status(200).send({ result: 200, data: data }))
     .catch(err => {
-      console.log(err);
-      res.status(500).send({ result: 500, error: err.message })
+      sendDatabaseError(res, err);
     })
 }
 const createUser = (req, res) => {
@@ -33,8 +51,7 @@ const createUser = (req, res) => {
   new User(req.body).save()
     .then(user => res.status(200).send({ result: 200, data: getPublicUser(user) }))
     .catch(err => {
-      console.log(err);
-      res.status(500).send({ result: 500, error: err.message })
+      sendDatabaseError(res, err);
     })
 }
 
@@ -109,7 +126,7 @@ const updateUser = (req, res) => {
     });
   }
 
-  User.findByIdAndUpdate(req.params.userId, { ...profileUpdates, updatedAt: new Date() }, { new: true, runValidators: true })
+  User.findByIdAndUpdate(req.params.userId, { ...profileUpdates, updatedAt: new Date() }, { returnDocument: 'after', runValidators: true })
     .select('-password')
     .then(user => {
       if (!user) {
@@ -118,8 +135,7 @@ const updateUser = (req, res) => {
       res.status(200).send({ result: 200, data: user });
     })
     .catch(err => {
-      console.log(err);
-      res.status(500).send({ result: 500, error: err.message });
+      sendDatabaseError(res, err);
     });
 }
 
