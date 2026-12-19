@@ -34,7 +34,7 @@ const createSavedWord = async (req, res) => {
       userId: req.userId
     }).save();
 
-    res.status(200).send({ result: 200, data: savedWord });
+    res.status(201).send({ result: 201, data: savedWord });
   } catch (err) {
     console.log(err);
     res.status(500).send({ result: 500, error: err.message })

@@ -65,7 +65,7 @@ const getCurrentUser = (req, res) => {
 const createUser = (req, res) => {
   // creates a new user using JSON data POSTed in request body
   new User(req.body).save()
-    .then(user => res.status(200).send({ result: 200, data: getPublicUser(user) }))
+    .then(user => res.status(201).send({ result: 201, data: getPublicUser(user) }))
     .catch(err => {
       sendDatabaseError(res, err);
     })

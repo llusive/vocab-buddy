@@ -18,7 +18,7 @@ const createUser = async (emailAddress = 'test@example.com') => {
       password: 'test-password'
     });
 
-  assert.equal(response.status, 200);
+  assert.equal(response.status, 201);
   assert.equal(response.body.data.password, undefined);
   return response.body.data;
 };
@@ -239,7 +239,7 @@ test('creates a saved word for an existing user', async () => {
       }]
     });
 
-  assert.equal(response.status, 200);
+  assert.equal(response.status, 201);
   assert.equal(response.body.data.userId, user._id);
   assert.equal(response.body.data.word, 'serendipity');
   assert.equal(response.body.data.definitions.length, 1);
