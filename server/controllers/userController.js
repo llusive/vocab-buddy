@@ -1,4 +1,5 @@
 'use strict';
+import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import { User } from '../models/index.js'
 
@@ -6,6 +7,15 @@ const getPublicUser = (user) => {
   const publicUser = user.toObject();
   delete publicUser.password;
   return publicUser;
+};
+
+const ensureUserOwnership = (req, res) => {
+  if (req.userId !== req.params.userId) {
+    res.status(403).send({ result: 403, error: 'Not authorized' });
+    return false;
+  }
+
+  return true;
 };
 
 const getUsers = (res) => {
@@ -20,7 +30,6 @@ const getUsers = (res) => {
 }
 const createUser = (req, res) => {
   // creates a new user using JSON data POSTed in request body
-  console.log(req.body)
   new User(req.body).save()
     .then(user => res.status(200).send({ result: 200, data: getPublicUser(user) }))
     .catch(err => {
@@ -29,10 +38,67 @@ const createUser = (req, res) => {
     })
 }
 
+const loginUser = async (req, res) => {
+  const { emailAddress, password } = req.body || {};
+
+  if (!emailAddress || !password) {
+    return res.status(400).send({
+      result: 400,
+      error: 'Email address and password are required'
+    });
+  }
+
+  try {
+    const user = await User.findOne({ emailAddress }).select('+password');
+
+    if (!user || !(await user.comparePassword(password))) {
+      return res.status(401).send({
+        result: 401,
+        error: 'Invalid credentials'
+      });
+    }
+
+    const token = jwt.sign(
+      { userId: user._id.toString() },
+      process.env.JWT_SECRET,
+      { expiresIn: '1h' }
+    );
+
+    res.cookie('authToken', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 1000
+    });
+
+    res.status(200).send({
+      result: 200,
+      data: getPublicUser(user)
+    });
+  } catch (err) {
+    console.log(err);
+    res.status(500).send({ result: 500, error: err.message });
+  }
+};
+
+const logoutUser = (req, res) => {
+  res.clearCookie('authToken', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax'
+  });
+
+  res.status(200).send({ result: 200, message: 'Logged out' });
+};
+
 const updateUser = (req, res) => {
   // updates the user matching the ID from the param using JSON data POSTed in request body
   if (!mongoose.isValidObjectId(req.params.userId)) {
     return res.status(400).send({ result: 400, error: 'Invalid user ID' });
+  }
+
+  if (!ensureUserOwnership(req, res)) {
+    return;
   }
 
   const { password, ...profileUpdates } = req.body;
@@ -60,6 +126,10 @@ const updateUser = (req, res) => {
 const updatePassword = (req, res) => {
   if (!mongoose.isValidObjectId(req.params.userId)) {
     return res.status(400).send({ result: 400, error: 'Invalid user ID' });
+  }
+
+  if (!ensureUserOwnership(req, res)) {
+    return;
   }
 
   const { currentPassword, newPassword } = req.body;
@@ -105,6 +175,10 @@ const deleteUser = (req, res) => {
     return res.status(400).send({ result: 400, error: 'Invalid user ID' });
   }
 
+  if (!ensureUserOwnership(req, res)) {
+    return;
+  }
+
   User.findByIdAndDelete(req.params.userId)
     .select('-password')
     .then(user => {
@@ -120,5 +194,5 @@ const deleteUser = (req, res) => {
 }
 
 export {
-  getUsers, createUser, updateUser, updatePassword, deleteUser
+  getUsers, createUser, loginUser, logoutUser, updateUser, updatePassword, deleteUser
 }
