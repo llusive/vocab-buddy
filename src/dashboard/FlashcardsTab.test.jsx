@@ -49,6 +49,49 @@ describe('FlashcardsTab', () => {
     );
   });
 
+  test('filters flashcards immediately and shows a filtered empty state', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <FlashcardsTab
+        flashcards={[
+          {
+            _id: 'hello-id',
+            word: 'hello',
+            definitions: [],
+          },
+          {
+            _id: 'world-id',
+            word: 'world',
+            definitions: [],
+          },
+        ]}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardDeleted={vi.fn()}
+      />,
+    );
+
+    const search = screen.getByRole('searchbox', {
+      name: 'Search flashcards',
+    });
+
+    await user.type(search, 'HEL');
+
+    expect(screen.getByText('hello')).toBeTruthy();
+    expect(screen.queryByText('world')).toBeNull();
+
+    await user.clear(search);
+    expect(screen.getByText('world')).toBeTruthy();
+
+    await user.type(search, 'missing');
+    expect(
+      screen.getByText('No flashcards match your search.'),
+    ).toBeTruthy();
+    expect(screen.queryByText('hello')).toBeNull();
+    expect(screen.queryByText('world')).toBeNull();
+  });
+
   test('shows remove errors', async () => {
     vi.stubGlobal('fetch', vi.fn(() =>
       Promise.resolve({

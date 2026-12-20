@@ -11,6 +11,11 @@ export default function FlashcardsTab({
 }) {
   const [deleteError, setDeleteError] = useState("");
   const [deletingId, setDeletingId] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+  const filteredFlashcards = flashcards.filter((flashcard) =>
+    flashcard.word.toLowerCase().includes(normalizedSearchTerm),
+  );
 
   const deleteFlashcard = async (flashcardId) => {
     // Track the specific record so other remove buttons remain usable.
@@ -38,6 +43,20 @@ export default function FlashcardsTab({
 
   return (
     <div className="space-y-4 text-left">
+      <div>
+        <label htmlFor="flashcard-search" className="sr-only">
+          Search flashcards
+        </label>
+        <input
+          id="flashcard-search"
+          type="search"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          placeholder="Look up a flashcard word"
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+        />
+      </div>
+
       {isLoadingFlashcards && <p role="status">Loading flashcards...</p>}
       {(flashcardsError || deleteError) && (
         <p role="alert" className="text-red-600 dark:text-red-400">
@@ -47,8 +66,13 @@ export default function FlashcardsTab({
       {!isLoadingFlashcards && flashcards.length === 0 && (
         <p>No flashcards yet.</p>
       )}
+      {!isLoadingFlashcards &&
+        flashcards.length > 0 &&
+        filteredFlashcards.length === 0 && (
+          <p>No flashcards match your search.</p>
+        )}
 
-      {flashcards.map((flashcard) => (
+      {filteredFlashcards.map((flashcard) => (
         <div
           key={flashcard._id}
           className="rounded-lg border border-gray-300 p-4 dark:border-gray-700"
