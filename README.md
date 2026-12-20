@@ -107,14 +107,6 @@ The frontend defaults to `http://localhost:5173`, and the server defaults to `ht
 | `POST` | `/api/savedWords/create` | Yes | Create a saved word |
 | `DELETE` | `/api/savedWords/:savedWordId` | Yes, owner | Delete a saved word |
 
-Protected requests use the HTTP-only `authToken` cookie set by login. Frontend requests must include credentials:
-
-```js
-fetch('/api/users/me', {
-  credentials: 'include'
-});
-```
-
 ## Testing
 
 Run all server and frontend tests:
