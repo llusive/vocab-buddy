@@ -1,0 +1,106 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { UserContext } from './userContext';
+
+export const UserProvider = (props) => {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+
+  // Restore the authenticated user from the HTTP-only cookie after refresh
+  useEffect(() => {
+    fetch('/api/users/me', {
+      credentials: 'include',
+    })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => {
+        setCurrentUser(result?.data ?? null);
+      })
+      .catch(() => {
+        setCurrentUser(null);
+      })
+      .finally(() => {
+        setIsAuthLoading(false);
+      });
+  }, []);
+
+  // Create an account without automatically logging the user in
+  const handleUpdateUsers = async (user) => {
+    const response = await fetch('/api/users/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(user),
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Unable to create account.');
+    }
+
+    return result.data;
+  };
+
+  // Login sets the authentication cookie and stores the public user data
+  const handleUpdateUser = async (credentials) => {
+    const response = await fetch('/api/users/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(credentials),
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Unable to sign in.');
+    }
+
+    const user = result.data;
+    setCurrentUser(user);
+    return user;
+  };
+
+  // Clear the server cookie and local authentication state
+  const handleSignOut = async () => {
+    const response = await fetch('/api/users/logout', {
+      method: 'POST',
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      const result = await response.json();
+      throw new Error(result.error || 'Unable to sign out.');
+    }
+
+    setCurrentUser(null);
+  };
+
+  // Delete the account, then clear the authentication session
+  const handleDeleteAccount = async (userId) => {
+    const response = await fetch(`/api/users/${userId}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Unable to delete account.');
+    }
+
+    await handleSignOut();
+  };
+
+  return (
+    <UserContext.Provider
+      value={{
+        handleUpdateUsers,
+        currentUser,
+        isAuthLoading,
+        handleUpdateUser,
+        handleSignOut,
+        handleDeleteAccount
+      }}
+    >
+      {props.children}
+    </UserContext.Provider>
+  );
+};
