@@ -6,6 +6,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useUserContext } from "./context/userContext.js";
+import { apiFetch } from "./api";
 import SavedWordsTab from "./dashboard/SavedWordsTab";
 import SearchTab from "./dashboard/SearchTab";
 import SettingsTab from "./dashboard/SettingsTab";
@@ -44,7 +45,7 @@ export default function Dashboard() {
       setSavedWordsError("");
 
       try {
-        const response = await fetch("/api/savedWords", {
+        const response = await apiFetch("/api/savedWords", {
           credentials: "include",
         });
         const result = await response.json();

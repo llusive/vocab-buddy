@@ -1,5 +1,6 @@
 import { useState } from "react";
 import WordCard from "./WordCard";
+import { apiFetch } from "../api";
 
 export default function SavedWordsTab({
   savedWords,
@@ -35,7 +36,7 @@ export default function SavedWordsTab({
     setDeleteError("");
 
     try {
-      const response = await fetch(`/api/savedWords/${savedWordId}`, {
+      const response = await apiFetch(`/api/savedWords/${savedWordId}`, {
         method: "DELETE",
         credentials: "include",
       });

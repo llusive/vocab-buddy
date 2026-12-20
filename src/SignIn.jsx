@@ -17,6 +17,7 @@ export default function SignIn() {
   const {
     currentUser,
     isAuthLoading,
+    authError,
     handleUpdateUser
   } = useUserContext();
   const navigate = useNavigate();
@@ -86,7 +87,9 @@ export default function SignIn() {
                       </label>
                     </li>
                   </ul>
-                  {error && <p role="alert">{error}</p>}
+                  {(error || authError) && (
+                    <p role="alert">{error || authError}</p>
+                  )}
                   {success && <p role="status">{success}</p>}
                   <button type="submit" disabled={isSubmitting}>
                     {isSubmitting ? "Signing in..." : "Sign in"}

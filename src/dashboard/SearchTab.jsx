@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useData } from "../hooks/useData";
+import { apiFetch } from "../api";
 import WordCard from "./WordCard";
 
 export default function SearchTab({
@@ -53,7 +54,7 @@ export default function SearchTab({
         })),
       );
 
-      const response = await fetch("/api/savedWords/create", {
+      const response = await apiFetch("/api/savedWords/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

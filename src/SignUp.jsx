@@ -19,6 +19,7 @@ export default function SignUpForm() {
   const {
     currentUser,
     isAuthLoading,
+    authError,
     handleUpdateUsers
   } = useUserContext();
   const navigate = useNavigate();
@@ -114,7 +115,9 @@ export default function SignUpForm() {
                       </label>
                     </li>
                   </ul>
-                  {error && <p role="alert">{error}</p>}
+                  {(error || authError) && (
+                    <p role="alert">{error || authError}</p>
+                  )}
                   {success && <p role="status">{success}</p>}
                   <button type="submit" disabled={isSubmitting}>
                     {isSubmitting ? "Signing up..." : "Sign up"}
