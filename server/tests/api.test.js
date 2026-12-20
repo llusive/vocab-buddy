@@ -234,6 +234,7 @@ test('creates a saved word for an existing user', async () => {
       userId: user._id,
       word: 'serendipity',
       definitions: [{
+        partOfSpeech: 'noun',
         definition: 'A fortunate discovery',
         example: 'It was serendipity.'
       }]
