@@ -117,14 +117,17 @@ The frontend defaults to `http://localhost:5173`, and the server defaults to `ht
 The frontend is configured for Vercel and the Express backend for a host such
 as Render.
 
-Configure Vercel with:
+Vercel uses the same-origin `/api` proxy configured in `vercel.json`. Leave
+`VITE_API_URL` unset in Vercel.
+
+For local development, the root `.env` uses:
 
 ```env
-VITE_API_URL=https://your-express-api.example
+VITE_API_URL=http://localhost:8080
 ```
 
-The `VITE_API_URL` value must point to the deployed backend without a trailing
-slash or `/api` suffix.
+This avoids third-party cookie restrictions on mobile browsers by keeping the
+production API under the Vercel origin.
 
 Configure Render or the backend host with:
 
