@@ -1,7 +1,7 @@
-import * as savedWordController from './savedWordController.js';
+import * as flashcardController from './flashcardController.js';
 import * as userController from './userController.js';
 
 export {
-  savedWordController,
+  flashcardController,
   userController
 };

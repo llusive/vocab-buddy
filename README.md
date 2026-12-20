@@ -6,9 +6,9 @@ Vocab Buddy is a React and Express application for saving vocabulary words and t
 
 - Sign up and sign in from dedicated, responsive React pages
 - Restore login state after a page refresh with HTTP-only JWT cookies
-- Use an authenticated dashboard with Search, Saved Words, and Settings tabs
+- Use an authenticated dashboard with Search, Flashcards, and Settings tabs
 - Search the public dictionary API and save definitions
-- Create, list, and remove saved words for the authenticated user
+- Create, list, and remove flashcards for the authenticated user
 - Update an email address or password
 - Sign out or delete an account
 - Handle expired sessions, global 401 responses, and unknown routes
@@ -23,7 +23,7 @@ src/
   api.js              Shared authenticated API helper
   Dashboard.jsx       Authenticated dashboard and tab routing
   context/            Authentication state
-  dashboard/          Search, Saved Words, and Settings tabs
+  dashboard/          Search, Flashcards, and Settings tabs
   hooks/              Reusable React hooks
   tests/              Frontend test setup
 server/
@@ -43,7 +43,7 @@ server/
 | `/signup` | Create an account |
 | `/signin` | Sign in |
 | `/dashboard/search` | Search the dictionary and save words |
-| `/dashboard/saved-words` | View and remove saved words |
+| `/dashboard/flashcards` | View and remove flashcards |
 | `/dashboard/settings` | Update account details or password |
 | Any unknown route | Show a 404 page |
 
@@ -177,13 +177,13 @@ matching, and `FRONTEND_URL` without a trailing slash.
 | `PATCH` | `/api/users/:userId/password` | Yes, owner | Update a password |
 | `DELETE` | `/api/users/:userId` | Yes, owner | Delete a user |
 
-### Saved Words
+### Flashcards
 
 | Method | Route | Authentication | Description |
 | --- | --- | --- | --- |
-| `GET` | `/api/savedWords` | Yes | List the authenticated user's saved words |
-| `POST` | `/api/savedWords/create` | Yes | Create a saved word |
-| `DELETE` | `/api/savedWords/:savedWordId` | Yes, owner | Delete a saved word |
+| `GET` | `/api/flashcards` | Yes | List the authenticated user's flashcards |
+| `POST` | `/api/flashcards/create` | Yes | Create a flashcard |
+| `DELETE` | `/api/flashcards/:flashcardId` | Yes, owner | Delete a flashcard |
 
 ## Testing
 

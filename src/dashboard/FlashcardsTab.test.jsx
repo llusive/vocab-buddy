@@ -1,51 +1,51 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import SavedWordsTab from './SavedWordsTab';
+import FlashcardsTab from './FlashcardsTab';
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('SavedWordsTab', () => {
+describe('FlashcardsTab', () => {
   test('shows loading and empty states', () => {
     const { rerender } = render(
-      <SavedWordsTab
-        savedWords={[]}
-        isLoadingSavedWords={true}
-        savedWordsError=""
-        onSavedWordDeleted={vi.fn()}
+      <FlashcardsTab
+        flashcards={[]}
+        isLoadingFlashcards={true}
+        flashcardsError=""
+        onFlashcardDeleted={vi.fn()}
       />,
     );
 
     expect(screen.getByRole('status').textContent).toContain(
-      'Loading words...',
+      'Loading flashcards...',
     );
 
     rerender(
-      <SavedWordsTab
-        savedWords={[]}
-        isLoadingSavedWords={false}
-        savedWordsError=""
-        onSavedWordDeleted={vi.fn()}
+      <FlashcardsTab
+        flashcards={[]}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardDeleted={vi.fn()}
       />,
     );
 
-    expect(screen.getByText('No saved words yet.')).toBeTruthy();
+    expect(screen.getByText('No flashcards yet.')).toBeTruthy();
   });
 
   test('shows load errors', () => {
     render(
-      <SavedWordsTab
-        savedWords={[]}
-        isLoadingSavedWords={false}
-        savedWordsError="Unable to load saved words."
-        onSavedWordDeleted={vi.fn()}
+      <FlashcardsTab
+        flashcards={[]}
+        isLoadingFlashcards={false}
+        flashcardsError="Unable to load flashcards."
+        onFlashcardDeleted={vi.fn()}
       />,
     );
 
     expect(screen.getByRole('alert').textContent).toContain(
-      'Unable to load saved words.',
+      'Unable to load flashcards.',
     );
   });
 
@@ -59,18 +59,18 @@ describe('SavedWordsTab', () => {
     const user = userEvent.setup();
 
     render(
-      <SavedWordsTab
-        savedWords={[{
-          _id: 'saved-word-id',
+      <FlashcardsTab
+        flashcards={[{
+          _id: 'flashcard-id',
           word: 'hello',
           definitions: [{
             definition: 'A greeting.',
             partOfSpeech: 'noun',
           }],
         }]}
-        isLoadingSavedWords={false}
-        savedWordsError=""
-        onSavedWordDeleted={vi.fn()}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardDeleted={vi.fn()}
       />,
     );
 
@@ -81,7 +81,7 @@ describe('SavedWordsTab', () => {
     ).toContain('Unable to remove.');
   });
 
-  test('disables remove while a saved word is being removed', async () => {
+  test('disables remove while a flashcard is being removed', async () => {
     let resolveDelete;
     const fetchMock = vi.fn(
       () => new Promise((resolve) => {
@@ -89,22 +89,22 @@ describe('SavedWordsTab', () => {
       }),
     );
     vi.stubGlobal('fetch', fetchMock);
-    const onSavedWordDeleted = vi.fn();
+    const onFlashcardDeleted = vi.fn();
     const user = userEvent.setup();
 
     render(
-      <SavedWordsTab
-        savedWords={[{
-          _id: 'saved-word-id',
+      <FlashcardsTab
+        flashcards={[{
+          _id: 'flashcard-id',
           word: 'hello',
           definitions: [{
             definition: 'A greeting.',
             partOfSpeech: 'noun',
           }],
         }]}
-        isLoadingSavedWords={false}
-        savedWordsError=""
-        onSavedWordDeleted={onSavedWordDeleted}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardDeleted={onFlashcardDeleted}
       />,
     );
 
@@ -124,7 +124,7 @@ describe('SavedWordsTab', () => {
     });
 
     await waitFor(() => {
-      expect(onSavedWordDeleted).toHaveBeenCalledWith('saved-word-id');
+      expect(onFlashcardDeleted).toHaveBeenCalledWith('flashcard-id');
     });
   });
 });

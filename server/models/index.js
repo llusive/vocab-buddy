@@ -1,7 +1,7 @@
-import SavedWord from './savedWord.js';
+import Flashcard from './flashcard.js';
 import User from './user.js';
 
 export {
-  SavedWord,
+  Flashcard,
   User
 };

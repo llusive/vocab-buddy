@@ -190,7 +190,7 @@ test('stores hashed passwords and compares them correctly', async () => {
   assert.equal(await storedUser.comparePassword('wrong-password'), false);
 });
 
-test('validates a saved word user ID', async () => {
+test('validates a flashcard user ID', async () => {
   const user = await createUser();
   const agent = request.agent(app);
 
@@ -202,13 +202,13 @@ test('validates a saved word user ID', async () => {
     });
 
   const invalidId = await agent
-    .post('/api/savedWords/create')
+    .post('/api/flashcards/create')
     .send({ userId: 'invalid-id', word: 'test' });
 
   assert.equal(invalidId.status, 400);
 
   const unknownUser = await agent
-    .post('/api/savedWords/create')
+    .post('/api/flashcards/create')
     .send({
       userId: '507f1f77bcf86cd799439011',
       word: 'test'
@@ -217,7 +217,7 @@ test('validates a saved word user ID', async () => {
   assert.equal(unknownUser.status, 404);
 });
 
-test('creates a saved word for an existing user', async () => {
+test('creates a flashcard for an existing user', async () => {
   const user = await createUser();
   const agent = request.agent(app);
 
@@ -229,7 +229,7 @@ test('creates a saved word for an existing user', async () => {
     });
 
   const response = await agent
-    .post('/api/savedWords/create')
+    .post('/api/flashcards/create')
     .send({
       userId: user._id,
       word: 'serendipity',
@@ -244,16 +244,15 @@ test('creates a saved word for an existing user', async () => {
   assert.equal(response.body.data.userId, user._id);
   assert.equal(response.body.data.word, 'serendipity');
   assert.equal(response.body.data.definitions.length, 1);
+  assert.ok(new Date(response.body.data.nextReviewAt) <= new Date());
+  assert.equal(response.body.data.lastReviewedAt, null);
+  assert.equal(response.body.data.reviewIntervalDays, 0);
+  assert.equal(response.body.data.streak, 0);
+  assert.equal(response.body.data.reviewCount, 0);
+  assert.equal(response.body.data.lapseCount, 0);
 });
 
-test('returns 404 for unknown routes', async () => {
-  const response = await request(app).get('/api/unknown');
-
-  assert.equal(response.status, 404);
-  assert.equal(response.body.error, 'Route not found');
-});
-
-test('protects saved-word endpoints and filters results by user', async () => {
+test('enforces flashcard uniqueness per user case-insensitively', async () => {
   const firstUser = await createUser('first@example.com');
   const secondUser = await createUser('second@example.com');
   const firstAgent = request.agent(app);
@@ -273,54 +272,116 @@ test('protects saved-word endpoints and filters results by user', async () => {
       password: 'test-password'
     });
 
-  const unauthorized = await request(app).get('/api/savedWords');
+  const firstFlashcard = await firstAgent
+    .post('/api/flashcards/create')
+    .send({
+      userId: firstUser._id,
+      word: 'Serendipity'
+    });
+
+  assert.equal(firstFlashcard.status, 201);
+
+  const duplicate = await firstAgent
+    .post('/api/flashcards/create')
+    .send({
+      userId: firstUser._id,
+      word: '  serendipity  '
+    });
+
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.body.error, 'Flashcard already exists');
+
+  const otherUsersFlashcard = await secondAgent
+    .post('/api/flashcards/create')
+    .send({
+      userId: secondUser._id,
+      word: 'serendipity'
+    });
+
+  assert.equal(otherUsersFlashcard.status, 201);
+
+  const firstList = await firstAgent.get('/api/flashcards');
+  const secondList = await secondAgent.get('/api/flashcards');
+
+  assert.equal(firstList.body.data.length, 1);
+  assert.equal(secondList.body.data.length, 1);
+});
+
+test('returns 404 for unknown routes', async () => {
+  const response = await request(app).get('/api/unknown');
+
+  assert.equal(response.status, 404);
+  assert.equal(response.body.error, 'Route not found');
+});
+
+test('protects flashcard endpoints and filters results by user', async () => {
+  const firstUser = await createUser('first@example.com');
+  const secondUser = await createUser('second@example.com');
+  const firstAgent = request.agent(app);
+  const secondAgent = request.agent(app);
+
+  await firstAgent
+    .post('/api/users/login')
+    .send({
+      emailAddress: firstUser.emailAddress,
+      password: 'test-password'
+    });
+
+  await secondAgent
+    .post('/api/users/login')
+    .send({
+      emailAddress: secondUser.emailAddress,
+      password: 'test-password'
+    });
+
+  const unauthorized = await request(app).get('/api/flashcards');
   assert.equal(unauthorized.status, 401);
 
   const unauthorizedCreate = await request(app)
-    .post('/api/savedWords/create')
+    .post('/api/flashcards/create')
     .send({ userId: firstUser._id, word: 'unauthorized' });
 
   assert.equal(unauthorizedCreate.status, 401);
 
   const unauthorizedDelete = await request(app)
-    .delete('/api/savedWords/507f1f77bcf86cd799439011');
+    .delete('/api/flashcards/507f1f77bcf86cd799439011');
 
   assert.equal(unauthorizedDelete.status, 401);
 
   const firstWord = await firstAgent
-    .post('/api/savedWords/create')
+    .post('/api/flashcards/create')
     .send({
       userId: firstUser._id,
       word: 'first-word'
     });
 
   await secondAgent
-    .post('/api/savedWords/create')
+    .post('/api/flashcards/create')
     .send({
       userId: secondUser._id,
       word: 'second-word'
     });
 
-  const firstList = await firstAgent.get('/api/savedWords');
+  const firstList = await firstAgent.get('/api/flashcards');
   assert.equal(firstList.status, 200);
   assert.deepEqual(
     firstList.body.data.map(word => word.word),
     ['first-word']
   );
 
-  const secondList = await secondAgent.get('/api/savedWords');
+  const secondList = await secondAgent.get('/api/flashcards');
   assert.deepEqual(
     secondList.body.data.map(word => word.word),
     ['second-word']
   );
 
   const forbiddenDelete = await secondAgent
-    .delete(`/api/savedWords/${firstWord.body.data._id}`);
+    .delete(`/api/flashcards/${firstWord.body.data._id}`);
 
   assert.equal(forbiddenDelete.status, 404);
 
   const deleteResponse = await firstAgent
-    .delete(`/api/savedWords/${firstWord.body.data._id}`);
+    .delete(`/api/flashcards/${firstWord.body.data._id}`);
 
   assert.equal(deleteResponse.status, 200);
 });
