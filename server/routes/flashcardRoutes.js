@@ -7,9 +7,18 @@ const router = express.Router();
 router.get('/', authenticate, (req, res, next) => {
   flashcardController.getFlashcards(req, res, next);
 })
+
+router.get('/due', authenticate, (req, res, next) => {
+  flashcardController.getDueFlashcards(req, res, next);
+})
+
 // Adds a POST route to create a flashcard.
 router.post('/create', authenticate, (req, res, next) => {
   flashcardController.createFlashcard(req, res, next);
+})
+
+router.post('/:flashcardId/review', authenticate, (req, res, next) => {
+  flashcardController.reviewFlashcard(req, res, next);
 })
 
 // Adds a DELETE route to delete an existing flashcard.

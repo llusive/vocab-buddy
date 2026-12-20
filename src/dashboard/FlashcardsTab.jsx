@@ -1,6 +1,7 @@
 import { useState } from "react";
 import WordCard from "./WordCard";
 import { apiFetch } from "../api";
+import { groupDefinitionsByPartOfSpeech } from "./groupDefinitionsByPartOfSpeech";
 
 export default function FlashcardsTab({
   flashcards,
@@ -10,27 +11,6 @@ export default function FlashcardsTab({
 }) {
   const [deleteError, setDeleteError] = useState("");
   const [deletingId, setDeletingId] = useState("");
-
-  const groupDefinitionsByPartOfSpeech = (definitions) =>
-    // Dictionary definitions are stored flat but displayed in meaning groups.
-    definitions.reduce((groups, definition) => {
-      const partOfSpeech =
-        definition.partOfSpeech || "uncategorised";
-      const existingGroup = groups.find(
-        (group) => group.partOfSpeech === partOfSpeech,
-      );
-
-      if (existingGroup) {
-        existingGroup.definitions.push(definition);
-      } else {
-        groups.push({
-          partOfSpeech,
-          definitions: [definition],
-        });
-      }
-
-      return groups;
-    }, []);
 
   const deleteFlashcard = async (flashcardId) => {
     // Track the specific record so other remove buttons remain usable.

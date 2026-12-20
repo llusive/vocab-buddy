@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 import { Flashcard, User } from '../models/index.js'
 
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+const REVIEW_RATINGS = new Set(['good', 'unsure', 'bad']);
+
 const getFlashcards = (req, res, next) => {
   Flashcard.find({ userId: req.userId })
     .then(flashcards => res.status(200).send({ result: 200, data: flashcards }))
@@ -8,6 +11,17 @@ const getFlashcards = (req, res, next) => {
       next(err);
     })
 }
+
+const getDueFlashcards = (req, res, next) => {
+  Flashcard.find({
+    userId: req.userId,
+    nextReviewAt: { $lte: new Date() }
+  })
+    .sort({ nextReviewAt: 1 })
+    .then(flashcards => res.status(200).send({ result: 200, data: flashcards }))
+    .catch(next);
+}
+
 const createFlashcard = async (req, res, next) => {
   const userId = req.body?.userId;
 
@@ -27,8 +41,9 @@ const createFlashcard = async (req, res, next) => {
     }
 
     const flashcard = await new Flashcard({
-      ...req.body,
-      userId: req.userId
+      userId: req.userId,
+      word: req.body.word,
+      definitions: req.body.definitions
     }).save();
 
     res.status(201).send({ result: 201, data: flashcard });
@@ -41,6 +56,71 @@ const createFlashcard = async (req, res, next) => {
       });
     }
 
+    next(err);
+  }
+}
+
+const reviewFlashcard = async (req, res, next) => {
+  if (!mongoose.isValidObjectId(req.params.flashcardId)) {
+    return res.status(400).send({ result: 400, error: 'Invalid flashcard ID' });
+  }
+
+  const rating = req.body?.rating;
+  if (!REVIEW_RATINGS.has(rating)) {
+    return res.status(400).send({
+      result: 400,
+      error: 'Rating must be good, unsure, or bad'
+    });
+  }
+
+  try {
+    const flashcard = await Flashcard.findOne({
+      _id: req.params.flashcardId,
+      userId: req.userId
+    });
+
+    if (!flashcard) {
+      return res.status(404).send({
+        result: 404,
+        error: 'Flashcard not found'
+      });
+    }
+
+    const now = new Date();
+    if (flashcard.nextReviewAt > now) {
+      return res.status(409).send({
+        result: 409,
+        error: 'Flashcard is not due for review'
+      });
+    }
+
+    let intervalDays = 1;
+
+    if (rating === 'bad') {
+      intervalDays = 10 / (24 * 60);
+      flashcard.streak = 0;
+      flashcard.lapseCount += 1;
+    } else if (rating === 'unsure') {
+      flashcard.streak = 0;
+    } else {
+      intervalDays = Math.max(
+        1,
+        flashcard.reviewIntervalDays * 2
+      );
+      flashcard.streak += 1;
+    }
+
+    flashcard.lastReviewedAt = now;
+    flashcard.nextReviewAt = new Date(
+      now.getTime() + intervalDays * MILLISECONDS_PER_DAY
+    );
+    flashcard.reviewIntervalDays = intervalDays;
+    flashcard.reviewCount += 1;
+
+    await flashcard.save();
+
+    res.status(200).send({ result: 200, data: flashcard });
+  } catch (err) {
     next(err);
   }
 }
@@ -66,5 +146,9 @@ const deleteFlashcard = (req, res, next) => {
 }
 
 export {
-  getFlashcards, createFlashcard, deleteFlashcard
+  getFlashcards,
+  getDueFlashcards,
+  createFlashcard,
+  reviewFlashcard,
+  deleteFlashcard
 }

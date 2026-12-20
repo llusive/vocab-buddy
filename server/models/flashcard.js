@@ -4,6 +4,7 @@ const Schema = mongoose.Schema;
 
 // Definitions are embedded because they are read and displayed with their word.
 const definitionSchema = new mongoose.Schema({
+  partOfSpeech: { type: String, trim: true },
   definition: { type: String, required: true },
   example: { type: String }
 });
@@ -15,7 +16,7 @@ const flashcardSchema = new Schema({
     required: true },
   word: { type: String, required: true, trim: true },
   definitions: [definitionSchema],
-    // New flashcards are immediately eligible for their first review.
+  // New flashcards are immediately eligible for their first review.
   nextReviewAt: { type: Date, default: Date.now },
   lastReviewedAt: { type: Date, default: null },
   reviewIntervalDays: { type: Number, default: 0, min: 0 },

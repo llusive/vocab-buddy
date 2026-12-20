@@ -6,7 +6,8 @@ Vocab Buddy is a React and Express application for saving vocabulary words and t
 
 - Sign up and sign in from dedicated, responsive React pages
 - Restore login state after a page refresh with HTTP-only JWT cookies
-- Use an authenticated dashboard with Search, Flashcards, and Settings tabs
+- Use an authenticated dashboard with Search, Flashcards, Review, and Settings tabs
+- Review due flashcards using Good, Unsure, and Bad memory ratings
 - Search the public dictionary API and save definitions
 - Create, list, and remove flashcards for the authenticated user
 - Update an email address or password
@@ -23,7 +24,7 @@ src/
   api.js              Shared authenticated API helper
   Dashboard.jsx       Authenticated dashboard and tab routing
   context/            Authentication state
-  dashboard/          Search, Flashcards, and Settings tabs
+  dashboard/          Search, Flashcards, Review, and Settings tabs
   hooks/              Reusable React hooks
   tests/              Frontend test setup
 server/
@@ -44,6 +45,7 @@ server/
 | `/signin` | Sign in |
 | `/dashboard/search` | Search the dictionary and save words |
 | `/dashboard/flashcards` | View and remove flashcards |
+| `/dashboard/review` | Review flashcards that are due |
 | `/dashboard/settings` | Update account details or password |
 | Any unknown route | Show a 404 page |
 
@@ -182,7 +184,9 @@ matching, and `FRONTEND_URL` without a trailing slash.
 | Method | Route | Authentication | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/flashcards` | Yes | List the authenticated user's flashcards |
+| `GET` | `/api/flashcards/due` | Yes | List flashcards due for review |
 | `POST` | `/api/flashcards/create` | Yes | Create a flashcard |
+| `POST` | `/api/flashcards/:flashcardId/review` | Yes, owner | Record a review and schedule the next one |
 | `DELETE` | `/api/flashcards/:flashcardId` | Yes, owner | Delete a flashcard |
 
 ## Testing

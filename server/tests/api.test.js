@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import app from '../app.js';
+import Flashcard from '../models/flashcard.js';
 import User from '../models/user.js';
 
 let mongoServer;
@@ -244,12 +245,132 @@ test('creates a flashcard for an existing user', async () => {
   assert.equal(response.body.data.userId, user._id);
   assert.equal(response.body.data.word, 'serendipity');
   assert.equal(response.body.data.definitions.length, 1);
+  assert.equal(response.body.data.definitions[0].partOfSpeech, 'noun');
   assert.ok(new Date(response.body.data.nextReviewAt) <= new Date());
   assert.equal(response.body.data.lastReviewedAt, null);
   assert.equal(response.body.data.reviewIntervalDays, 0);
   assert.equal(response.body.data.streak, 0);
   assert.equal(response.body.data.reviewCount, 0);
   assert.equal(response.body.data.lapseCount, 0);
+});
+
+test('lists due flashcards and schedules reviews by rating', async () => {
+  const user = await createUser();
+  const agent = request.agent(app);
+
+  await agent
+    .post('/api/users/login')
+    .send({
+      emailAddress: user.emailAddress,
+      password: 'test-password'
+    });
+
+  const created = await agent
+    .post('/api/flashcards/create')
+    .send({
+      userId: user._id,
+      word: 'review',
+      nextReviewAt: new Date('2999-01-01').toISOString(),
+      reviewCount: 100
+    });
+
+  const flashcardId = created.body.data._id;
+  assert.ok(new Date(created.body.data.nextReviewAt) <= new Date());
+  assert.equal(created.body.data.reviewCount, 0);
+
+  const due = await agent.get('/api/flashcards/due');
+  assert.equal(due.status, 200);
+  assert.deepEqual(
+    due.body.data.map(flashcard => flashcard._id),
+    [flashcardId]
+  );
+
+  const invalidRating = await agent
+    .post(`/api/flashcards/${flashcardId}/review`)
+    .send({ rating: 'maybe' });
+  assert.equal(invalidRating.status, 400);
+
+  const badReview = await agent
+    .post(`/api/flashcards/${flashcardId}/review`)
+    .send({ rating: 'bad' });
+
+  assert.equal(badReview.status, 200);
+  assert.equal(badReview.body.data.reviewCount, 1);
+  assert.equal(badReview.body.data.lapseCount, 1);
+  assert.equal(badReview.body.data.streak, 0);
+  assert.ok(
+    Math.abs(badReview.body.data.reviewIntervalDays - (10 / 1440)) <
+      Number.EPSILON
+  );
+
+  const earlyUnsureReview = await agent
+    .post(`/api/flashcards/${flashcardId}/review`)
+    .send({ rating: 'unsure' });
+  assert.equal(earlyUnsureReview.status, 409);
+
+  await Flashcard.findByIdAndUpdate(
+    flashcardId,
+    { nextReviewAt: new Date(0) }
+  );
+
+  const unsureReview = await agent
+    .post(`/api/flashcards/${flashcardId}/review`)
+    .send({ rating: 'unsure' });
+
+  assert.equal(unsureReview.body.data.reviewCount, 2);
+  assert.equal(unsureReview.body.data.reviewIntervalDays, 1);
+  assert.equal(unsureReview.body.data.streak, 0);
+
+  await Flashcard.findByIdAndUpdate(
+    flashcardId,
+    { nextReviewAt: new Date(0) }
+  );
+
+  const goodReview = await agent
+    .post(`/api/flashcards/${flashcardId}/review`)
+    .send({ rating: 'good' });
+
+  assert.equal(goodReview.body.data.reviewCount, 3);
+  assert.equal(goodReview.body.data.reviewIntervalDays, 2);
+  assert.equal(goodReview.body.data.streak, 1);
+  assert.ok(new Date(goodReview.body.data.nextReviewAt) > new Date());
+
+  const noLongerDue = await agent.get('/api/flashcards/due');
+  assert.deepEqual(noLongerDue.body.data, []);
+});
+
+test('does not allow reviewing another user flashcard', async () => {
+  const firstUser = await createUser('first@example.com');
+  const secondUser = await createUser('second@example.com');
+  const firstAgent = request.agent(app);
+  const secondAgent = request.agent(app);
+
+  await firstAgent
+    .post('/api/users/login')
+    .send({
+      emailAddress: firstUser.emailAddress,
+      password: 'test-password'
+    });
+
+  await secondAgent
+    .post('/api/users/login')
+    .send({
+      emailAddress: secondUser.emailAddress,
+      password: 'test-password'
+    });
+
+  const created = await firstAgent
+    .post('/api/flashcards/create')
+    .send({
+      userId: firstUser._id,
+      word: 'private'
+    });
+
+  const response = await secondAgent
+    .post(`/api/flashcards/${created.body.data._id}/review`)
+    .send({ rating: 'good' });
+
+  assert.equal(response.status, 404);
 });
 
 test('enforces flashcard uniqueness per user case-insensitively', async () => {
@@ -347,6 +468,14 @@ test('protects flashcard endpoints and filters results by user', async () => {
     .delete('/api/flashcards/507f1f77bcf86cd799439011');
 
   assert.equal(unauthorizedDelete.status, 401);
+
+  const unauthorizedDue = await request(app).get('/api/flashcards/due');
+  assert.equal(unauthorizedDue.status, 401);
+
+  const unauthorizedReview = await request(app)
+    .post('/api/flashcards/507f1f77bcf86cd799439011/review')
+    .send({ rating: 'good' });
+  assert.equal(unauthorizedReview.status, 401);
 
   const firstWord = await firstAgent
     .post('/api/flashcards/create')

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  ArrowPathIcon,
   Cog6ToothIcon,
   MagnifyingGlassIcon,
   RectangleStackIcon
@@ -8,12 +9,14 @@ import { Navigate, useNavigate, useParams } from "react-router";
 import { useUserContext } from "./context/userContext.js";
 import { apiFetch } from "./api";
 import FlashcardsTab from "./dashboard/FlashcardsTab";
+import ReviewTab from "./dashboard/ReviewTab";
 import SearchTab from "./dashboard/SearchTab";
 import SettingsTab from "./dashboard/SettingsTab";
 
 const tabs = [
   { id: "search", label: "Search", Icon: MagnifyingGlassIcon },
   { id: "flashcards", label: "Flashcards", Icon: RectangleStackIcon },
+  { id: "review", label: "Review", Icon: ArrowPathIcon },
   { id: "settings", label: "Settings", Icon: Cog6ToothIcon },
 ];
 
@@ -78,6 +81,14 @@ export default function Dashboard() {
     );
   };
 
+  const updateReviewedFlashcard = (reviewedFlashcard) => {
+    setFlashcards((cards) =>
+      cards.map((card) =>
+        card._id === reviewedFlashcard._id ? reviewedFlashcard : card,
+      ),
+    );
+  };
+
   if (isAuthLoading) {
     return <p role="status">Loading...</p>;
   }
@@ -132,6 +143,13 @@ export default function Dashboard() {
               isLoadingFlashcards={isLoadingFlashcards}
               flashcardsError={flashcardsError}
               onFlashcardDeleted={removeFlashcard}
+            />
+          )}
+          {activeTab === "review" && (
+            <ReviewTab
+              flashcards={flashcards}
+              isLoadingFlashcards={isLoadingFlashcards}
+              onFlashcardReviewed={updateReviewedFlashcard}
             />
           )}
           {activeTab === "settings" && (
