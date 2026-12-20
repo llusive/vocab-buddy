@@ -59,6 +59,24 @@ export const UserProvider = (props) => {
     return user;
   };
 
+  // Update the authenticated user's email and refresh local user state
+  const handleUpdateEmailAddress = async (userId, emailAddress) => {
+    const response = await fetch(`/api/users/${userId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ emailAddress }),
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Unable to update email address.');
+    }
+
+    setCurrentUser(result.data);
+    return result.data;
+  };
+
   // Clear the server cookie and local authentication state
   const handleSignOut = async () => {
     const response = await fetch('/api/users/logout', {
@@ -96,6 +114,7 @@ export const UserProvider = (props) => {
         currentUser,
         isAuthLoading,
         handleUpdateUser,
+        handleUpdateEmailAddress,
         handleSignOut,
         handleDeleteAccount
       }}
