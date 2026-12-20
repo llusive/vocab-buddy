@@ -13,6 +13,7 @@ function App() {
       <Route path="/dashboard/:tab" element={<Dashboard />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/signin" element={<SignIn />} />
+      <Route path="*" element={<Navigate to="/signup" replace />} />
     </Routes>
   );
 }
