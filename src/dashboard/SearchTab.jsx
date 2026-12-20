@@ -81,7 +81,7 @@ export default function SearchTab({
 
   return (
     <div className="mb-6 space-y-4">
-      <form onSubmit={searchDictionary} className="flex gap-2">
+      <form onSubmit={searchDictionary} className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor="dictionary-search" className="sr-only">
           Search dictionary
         </label>
