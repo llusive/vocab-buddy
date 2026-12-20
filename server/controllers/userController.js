@@ -3,12 +3,14 @@ import mongoose from 'mongoose';
 import { User } from '../models/index.js'
 
 const getPublicUser = (user) => {
+  // Saved documents may contain the selected password field after login/save.
   const publicUser = user.toObject();
   delete publicUser.password;
   return publicUser;
 };
 
 const sendDatabaseError = (res, err, next) => {
+  // Translate known database errors; unexpected failures reach global middleware.
   if (err?.code === 11000) {
     return res.status(409).send({
       result: 409,
@@ -27,6 +29,7 @@ const sendDatabaseError = (res, err, next) => {
 };
 
 const ensureUserOwnership = (req, res) => {
+  // The authenticated ID must match the resource ID supplied in the URL.
   if (req.userId !== req.params.userId) {
     res.status(403).send({ result: 403, error: 'Not authorized' });
     return false;
@@ -131,6 +134,7 @@ const updateUser = (req, res, next) => {
     return;
   }
 
+  // Password changes must use save middleware, not findByIdAndUpdate.
   const { password, ...profileUpdates } = req.body;
   if (password !== undefined) {
     return res.status(400).send({
@@ -176,6 +180,7 @@ const updatePassword = (req, res, next) => {
         return res.status(404).send({ result: 404, error: 'User not found' });
       }
 
+      // Require proof of the existing password before replacing it.
       const passwordMatches = await user.comparePassword(currentPassword);
       if (!passwordMatches) {
         return res.status(401).send({
@@ -184,6 +189,7 @@ const updatePassword = (req, res, next) => {
         });
       }
 
+      // Saving triggers the model hook that hashes the new password.
       user.password = newPassword;
       await user.save();
 

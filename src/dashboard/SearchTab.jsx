@@ -20,10 +20,12 @@ export default function SearchTab({
     loading: isSearching,
     error: dictionaryError,
   } = useData(dictionaryUrl);
+  // useData starts with null and API errors may return non-array payloads.
   const entries = Array.isArray(dictionaryEntries)
     ? dictionaryEntries
     : [];
 
+  // A set keeps duplicate checks constant-time and case-insensitive.
   const savedWordNames = new Set(
     savedWords.map((savedWord) =>
       savedWord.word.trim().toLowerCase(),

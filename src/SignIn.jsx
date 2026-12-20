@@ -38,6 +38,7 @@ export default function SignIn() {
       resetEmail();
       resetPassword();
       setSuccess("Account signed in successfully.");
+      // UserProvider has already verified the cookie-backed session here.
       navigate("/dashboard");
     } catch (requestError) {
       setError(requestError.message);
@@ -51,6 +52,7 @@ export default function SignIn() {
   }
 
   if (currentUser) {
+    // Authenticated users should not remain on a public sign-in page.
     return <Navigate to="/dashboard" replace />;
   }
 

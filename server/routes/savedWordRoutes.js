@@ -3,7 +3,7 @@ import { savedWordController } from '../controllers/index.js';
 import { authenticate } from '../middleware/auth.js';
 
 const router = express.Router();
-// Adds a GET route to return all saved words
+// Saved-word routes are authenticated; controllers filter by req.userId.
 router.get('/', authenticate, (req, res, next) => {
   savedWordController.getSavedWords(req, res, next);
 })

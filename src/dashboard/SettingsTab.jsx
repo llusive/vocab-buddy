@@ -63,6 +63,7 @@ export default function SettingsTab({
     event.preventDefault();
     setError("");
 
+    // The server receives only confirmed password changes.
     if (newPasswordInput !== confirmPasswordInput) {
       setError("New passwords do not match.");
       return;

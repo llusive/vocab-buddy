@@ -12,6 +12,7 @@ export default function SavedWordsTab({
   const [deletingId, setDeletingId] = useState("");
 
   const groupDefinitionsByPartOfSpeech = (definitions) =>
+    // Dictionary definitions are stored flat but displayed in meaning groups.
     definitions.reduce((groups, definition) => {
       const partOfSpeech =
         definition.partOfSpeech || "uncategorised";
@@ -32,6 +33,7 @@ export default function SavedWordsTab({
     }, []);
 
   const deleteSavedWord = async (savedWordId) => {
+    // Track the specific record so other remove buttons remain usable.
     setDeletingId(savedWordId);
     setDeleteError("");
 

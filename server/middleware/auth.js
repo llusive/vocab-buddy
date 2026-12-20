@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 
 export const authenticate = (req, res, next) => {
+  // JWT stays HTTP-only in a cookie so browser JavaScript cannot read it.
   const token = req.cookies.authToken;
 
   if (!token) {
@@ -8,6 +9,7 @@ export const authenticate = (req, res, next) => {
   }
 
   try {
+    // The verified user ID is the ownership source for protected routes.
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     req.userId = payload.userId;
     next();

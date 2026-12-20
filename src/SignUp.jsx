@@ -44,6 +44,7 @@ export default function SignUpForm() {
       resetEmail();
       resetPassword();
       setSuccess("Account created successfully.");
+      // Account creation does not issue a login cookie; sign-in is a separate step.
       navigate("/signin");
     } catch (requestError) {
       setError(requestError.message);
@@ -57,6 +58,7 @@ export default function SignUpForm() {
   }
 
   if (currentUser) {
+    // Authenticated users should not create another account from this page.
     return <Navigate to="/dashboard" replace />;
   }
 

@@ -4,12 +4,12 @@ import { authenticate } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Adds a GET route to return the authenticated user
+// Restore the current session from the HTTP-only auth cookie.
 router.get('/me', authenticate, (req, res, next) => {
   userController.getCurrentUser(req, res, next);
 })
 
-// Adds a GET route to return all users
+// Lists public user data; password is excluded by the controller query.
 router.get('/', (req, res, next) => {
   userController.getUsers(req, res, next);
 })
@@ -29,12 +29,12 @@ router.post('/logout', (req, res) => {
   userController.logoutUser(req, res);
 })
 
-// Adds a PATCH route to update an existing user
+// Profile and password changes require authentication and ownership checks.
 router.patch('/:userId', authenticate, (req, res, next) => {
   userController.updateUser(req, res, next);
 })
 
-// Adds a PATCH route to update a user's password
+// Password updates use save middleware so the new password is hashed.
 router.patch('/:userId/password', authenticate, (req, res, next) => {
   userController.updatePassword(req, res, next);
 })

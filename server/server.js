@@ -1,3 +1,4 @@
+// Production receives env vars from the host; local development loads files.
 if (process.env.NODE_ENV !== 'production') {
   const { default: dotenv } = await import('dotenv');
 
@@ -9,7 +10,7 @@ if (process.env.NODE_ENV !== 'production') {
   });
 }
 
-// Load the database module only after environment variables are available
+// Load database code after env vars so its URI is not captured too early.
 const { connectToDatabase } = await import('./dbConnect.js');
 
 try {

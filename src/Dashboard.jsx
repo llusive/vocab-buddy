@@ -20,6 +20,7 @@ const tabs = [
 export default function Dashboard() {
   const { tab } = useParams();
   const navigate = useNavigate();
+  // The URL, rather than local state, is the source of truth for the active tab.
   const validTab = tabs.some(({ id }) => id === tab);
   const activeTab = validTab ? tab : "settings";
   const [savedWords, setSavedWords] = useState([]);
@@ -36,6 +37,7 @@ export default function Dashboard() {
   const currentUserId = currentUser?._id;
 
   useEffect(() => {
+    // Do not request protected data until session restoration has completed.
     if (isAuthLoading || !currentUserId) {
       return;
     }
@@ -65,6 +67,7 @@ export default function Dashboard() {
     loadSavedWords();
   }, [currentUserId, isAuthLoading]);
 
+  // Keep Search and Saved Words in sync after mutations without refetching.
   const addSavedWord = (savedWord) => {
     setSavedWords((words) => [...words, savedWord]);
   };
@@ -80,6 +83,7 @@ export default function Dashboard() {
   }
 
   if (!currentUser) {
+    // This guard protects the page if the session expired or was never established.
     return <Navigate to="/signin" replace />;
   }
 

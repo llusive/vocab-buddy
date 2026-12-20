@@ -8,10 +8,12 @@ export const UserProvider = (props) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
+  // Prevent slow, older auth requests from overwriting newer login state.
   const authRequestVersion = useRef(0);
 
   // Restore the authenticated user from the HTTP-only cookie after refresh
   useEffect(() => {
+    // Each auth request receives a version; only the latest version may update state.
     const requestVersion = ++authRequestVersion.current;
 
     const handleUnauthorized = () => {
@@ -72,6 +74,7 @@ export const UserProvider = (props) => {
 
   // Login sets the authentication cookie and stores the public user data
   const handleUpdateUser = async (credentials) => {
+    // Login invalidates any initial /me request still in flight.
     authRequestVersion.current += 1;
     setIsAuthLoading(false);
 

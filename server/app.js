@@ -6,6 +6,7 @@ import userRoutes from './routes/userRoutes.js';
 
 const app = express();
 
+// The browser origin is configurable because local, preview, and production URLs differ.
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
   .split(',')
   .map(origin => origin.trim())
@@ -13,6 +14,7 @@ const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
 
 app.use(cors({
   origin(origin, callback) {
+    // Requests without an Origin include server-to-server clients and curl.
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
       return;
@@ -36,6 +38,7 @@ app.get("/", (req, res) => {
 app.use("/api/users", userRoutes);
 app.use("/api/savedWords", savedWordRoutes);
 
+// Final API fallback after no route matched.
 app.use((req, res) => {
   res.status(404).send({
     result: 404,
@@ -43,6 +46,7 @@ app.use((req, res) => {
   });
 });
 
+// Unexpected errors are logged privately and returned as a safe public 500.
 app.use((err, req, res, next) => {
   console.error(err);
 

@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { SavedWord, User } from '../models/index.js'
 
 const getSavedWords = (req, res, next) => {
-  // finds all saved words
+  // Only return words owned by the authenticated user.
   SavedWord.find({ userId: req.userId })
     .then(words => res.status(200).send({ result: 200, data: words }))
     .catch(err => {
@@ -23,6 +23,7 @@ const createSavedWord = async (req, res, next) => {
       return res.status(404).send({ result: 404, error: 'User not found' });
     }
 
+    // A client may submit a valid foreign ID, so ownership must be checked.
     if (req.userId !== userId) {
       return res.status(403).send({ result: 403, error: 'Not authorized' });
     }
@@ -45,6 +46,7 @@ const deleteSavedWord = (req, res, next) => {
   }
 
   SavedWord.findOneAndDelete({
+    // Including userId prevents deletion of another user's word.
     _id: req.params.savedWordId,
     userId: req.userId
   })

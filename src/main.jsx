@@ -7,6 +7,7 @@ import { UserProvider } from './context/UserContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    {/* Router and auth context are global application infrastructure. */}
     <BrowserRouter>
       <UserProvider>
         <App />

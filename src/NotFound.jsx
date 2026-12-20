@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 export default function NotFound() {
+  // Keep unknown client-side routes useful instead of rendering a blank page.
   return (
     <main className="grid min-h-screen place-items-center bg-white p-6 text-center dark:bg-gray-950">
       <div>

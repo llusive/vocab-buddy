@@ -14,6 +14,7 @@ const userSchema = new Schema({
   updatedAt: { type: Date, default: Date.now }
 });
 
+// Hash only changed passwords; save/update of other fields must preserve the hash.
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
     return;
@@ -22,6 +23,7 @@ userSchema.pre('save', async function () {
   this.password = await bcrypt.hash(this.password, 12);
 });
 
+// Compare plaintext input without decrypting the one-way stored hash.
 userSchema.methods.comparePassword = function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };

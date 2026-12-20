@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 const Schema = mongoose.Schema;
 
+// Definitions are embedded because they are read and displayed with their word.
 const definitionSchema = new mongoose.Schema({
   definition: { type: String, required: true },
   example: { type: String }
