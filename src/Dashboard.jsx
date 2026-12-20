@@ -30,6 +30,7 @@ export default function Dashboard() {
     handleSignOut,
     handleDeleteAccount,
     handleUpdateEmailAddress,
+    handleUpdatePassword,
   } = useUserContext();
   const currentUserId = currentUser?._id;
 
@@ -132,6 +133,7 @@ export default function Dashboard() {
             <SettingsTab
               currentUser={currentUser}
               handleUpdateEmailAddress={handleUpdateEmailAddress}
+              handleUpdatePassword={handleUpdatePassword}
               handleSignOut={handleSignOut}
               handleDeleteAccount={handleDeleteAccount}
             />

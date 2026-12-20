@@ -77,6 +77,24 @@ export const UserProvider = (props) => {
     return result.data;
   };
 
+  // Verify the current password and replace it with a new password.
+  const handleUpdatePassword = async (userId, passwords) => {
+    const response = await fetch(`/api/users/${userId}/password`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(passwords),
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Unable to update password.');
+    }
+
+    setCurrentUser(result.data);
+    return result.data;
+  };
+
   // Clear the server cookie and local authentication state
   const handleSignOut = async () => {
     const response = await fetch('/api/users/logout', {
@@ -115,6 +133,7 @@ export const UserProvider = (props) => {
         isAuthLoading,
         handleUpdateUser,
         handleUpdateEmailAddress,
+        handleUpdatePassword,
         handleSignOut,
         handleDeleteAccount
       }}

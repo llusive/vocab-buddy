@@ -15,6 +15,7 @@ const renderSettings = (overrides = {}) => {
   const props = {
     currentUser,
     handleUpdateEmailAddress: vi.fn().mockResolvedValue(currentUser),
+    handleUpdatePassword: vi.fn().mockResolvedValue(currentUser),
     handleSignOut: vi.fn().mockResolvedValue(undefined),
     handleDeleteAccount: vi.fn().mockResolvedValue(undefined),
     ...overrides,
@@ -34,6 +35,150 @@ afterEach(() => {
 });
 
 describe('SettingsTab', () => {
+  test('updates password and closes the password form', async () => {
+    const handleUpdatePassword = vi.fn().mockResolvedValue(currentUser);
+    const user = userEvent.setup();
+
+    renderSettings({ handleUpdatePassword });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Change password' }),
+    );
+    await user.type(
+      screen.getByLabelText('Current password'),
+      'old-password',
+    );
+    await user.type(
+      screen.getByLabelText('New password'),
+      'new-password',
+    );
+    await user.type(
+      screen.getByLabelText('Confirm new password'),
+      'new-password',
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Update password' }),
+    );
+
+    await waitFor(() => {
+      expect(handleUpdatePassword).toHaveBeenCalledWith(
+        'user-id',
+        {
+          currentPassword: 'old-password',
+          newPassword: 'new-password',
+        },
+      );
+    });
+    expect(
+      screen.queryByLabelText('Current password'),
+    ).toBeNull();
+  });
+
+  test('shows password mismatch errors', async () => {
+    const user = userEvent.setup();
+    renderSettings();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Change password' }),
+    );
+    await user.type(
+      screen.getByLabelText('Current password'),
+      'old-password',
+    );
+    await user.type(
+      screen.getByLabelText('New password'),
+      'new-password',
+    );
+    await user.type(
+      screen.getByLabelText('Confirm new password'),
+      'different-password',
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Update password' }),
+    );
+
+    expect(
+      (await screen.findByRole('alert')).textContent,
+    ).toContain('New passwords do not match.');
+  });
+
+  test('clears password errors when cancelling', async () => {
+    const user = userEvent.setup();
+    renderSettings();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Change password' }),
+    );
+    await user.type(
+      screen.getByLabelText('Current password'),
+      'old-password',
+    );
+    await user.type(
+      screen.getByLabelText('New password'),
+      'new-password',
+    );
+    await user.type(
+      screen.getByLabelText('Confirm new password'),
+      'different-password',
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Update password' }),
+    );
+
+    expect(
+      (await screen.findByRole('alert')).textContent,
+    ).toContain('New passwords do not match.');
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  test('disables password update while pending', async () => {
+    let resolveUpdate;
+    const handleUpdatePassword = vi.fn(
+      () => new Promise((resolve) => {
+        resolveUpdate = resolve;
+      }),
+    );
+    const user = userEvent.setup();
+    renderSettings({ handleUpdatePassword });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Change password' }),
+    );
+    await user.type(
+      screen.getByLabelText('Current password'),
+      'old-password',
+    );
+    await user.type(
+      screen.getByLabelText('New password'),
+      'new-password',
+    );
+    await user.type(
+      screen.getByLabelText('Confirm new password'),
+      'new-password',
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Update password' }),
+    );
+
+    const pendingButton = screen.getByRole('button', {
+      name: 'Updating...',
+    });
+    expect(pendingButton.disabled).toBe(true);
+
+    await user.click(pendingButton);
+    expect(handleUpdatePassword).toHaveBeenCalledOnce();
+
+    resolveUpdate(currentUser);
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: 'Updating...' }),
+      ).toBeNull();
+    });
+  });
+
   test('updates email and closes the edit form', async () => {
     const handleUpdateEmailAddress = vi.fn().mockResolvedValue(currentUser);
     const user = userEvent.setup();
