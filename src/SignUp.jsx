@@ -61,14 +61,14 @@ export default function SignUpForm() {
   }
 
   return (
-    <div className="relative grid min-h-screen grid-cols-[1fr_2.5rem_auto_2.5rem_1fr] grid-rows-[1fr_1px_auto_1px_1fr] bg-white [--pattern-fg:var(--color-gray-950)]/5 dark:bg-gray-950 dark:[--pattern-fg:var(--color-white)]/10">
-          <div className="min-w-md col-start-3 row-start-3 flex max-w-lg flex-col rounded-2xl border border-gray-300 bg-gray-100 p-2 shadow-lg dark:border-white/20 dark:bg-white/10">
-            <div className="rounded-xl bg-white p-10 text-sm/7 text-gray-700 dark:bg-gray-950 dark:text-gray-300">
+    <div className="relative grid min-h-screen place-items-center bg-white p-4 [--pattern-fg:var(--color-gray-950)]/5 sm:p-8 dark:bg-gray-950 dark:[--pattern-fg:var(--color-white)]/10">
+          <div className="flex w-full max-w-lg flex-col rounded-2xl border border-gray-300 bg-gray-100 p-2 shadow-lg dark:border-white/20 dark:bg-white/10">
+            <div className="rounded-xl bg-white p-6 text-sm/7 text-gray-700 sm:p-10 dark:bg-gray-950 dark:text-gray-300">
               <h1 className="text-base">Sign Up</h1>
               <div className="space-y-6">
                 <form onSubmit={handleSignUp}>
                   <ul className="space-y-3">
-                    <li className="ml-3">
+                    <li>
                       <label className="block text-left">
                         First name:
                         <br />
@@ -79,7 +79,7 @@ export default function SignUpForm() {
                         />
                       </label>
                     </li>
-                    <li className="ml-3">
+                    <li>
                       <label className="block text-left">
                         Last name:
                         <br />
@@ -90,7 +90,7 @@ export default function SignUpForm() {
                         />
                       </label>
                     </li>
-                    <li className="ml-3">
+                    <li>
                       <label className="block text-left">
                         Email:
                         <br />
@@ -102,7 +102,7 @@ export default function SignUpForm() {
                         />
                       </label>
                     </li>
-                    <li className="ml-3">
+                    <li>
                       <label className="block text-left">
                         Password:
                         <br />
