@@ -4,19 +4,26 @@ Vocab Buddy is a React and Express application for saving vocabulary words and t
 
 ## Features
 
-- Create, update, and delete users
-- Login and logout with HTTP-only JWT cookies
-- Verify the logged-in user after a page refresh
+- Sign up and sign in from dedicated React pages
+- Restore login state after a page refresh with HTTP-only JWT cookies
+- Use an authenticated dashboard with Search, Saved Words, and Settings tabs
+- Search the public dictionary API and save definitions
+- Create, list, and remove saved words for the authenticated user
+- Update an email address or password
+- Sign out or delete an account
+- Handle expired sessions, global 401 responses, and unknown routes
 - Hash and compare passwords with bcrypt
-- Create, list, and delete saved words
-- Filter saved words by authenticated user
 - Validate MongoDB IDs and handle API errors
-- Test API endpoints with Supertest and an in-memory MongoDB
+- Test the server with Supertest and the frontend with Vitest
 
 ## Project Structure
 
 ```text
-src/                  React frontend
+src/
+  context/            Authentication state
+  dashboard/          Search, Saved Words, and Settings tabs
+  hooks/              Reusable React hooks
+  tests/              Frontend test setup
 server/
   app.js              Express application and middleware
   server.js           Database startup and HTTP listener
@@ -26,6 +33,17 @@ server/
   routes/             Express routes
   tests/              API integration tests
 ```
+
+## Frontend Routes
+
+| Route | Description |
+| --- | --- |
+| `/signup` | Create an account |
+| `/signin` | Sign in |
+| `/dashboard/search` | Search the dictionary and save words |
+| `/dashboard/saved-words` | View and remove saved words |
+| `/dashboard/settings` | Update account details or password |
+| Any unknown route | Show a 404 page |
 
 ## Requirements
 
@@ -99,13 +117,26 @@ fetch('/api/users/me', {
 
 ## Testing
 
-Run the API integration tests:
+Run all server and frontend tests:
 
 ```bash
 npm test
 ```
 
-The tests use Supertest and `mongodb-memory-server`, so they do not modify the configured MongoDB database.
+Run each suite separately:
+
+```bash
+npm run test:server
+npm run test:frontend
+```
+
+Run frontend tests in watch mode:
+
+```bash
+npm run test:frontend:watch
+```
+
+The server tests use Supertest and `mongodb-memory-server`, so they do not modify the configured database. Frontend tests use Vitest and React Testing Library with jsdom.
 
 Run ESLint:
 
