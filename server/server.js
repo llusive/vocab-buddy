@@ -1,6 +1,13 @@
-import dotenv from 'dotenv';
+if (process.env.NODE_ENV !== 'production') {
+  const { default: dotenv } = await import('dotenv');
 
-dotenv.config({ path: './server/.env' });
+  dotenv.config({
+    path: [
+      './server/.env',
+      './server/atlas-credentials.env'
+    ]
+  });
+}
 
 // Load the database module only after environment variables are available
 const { connectToDatabase } = await import('./dbConnect.js');

@@ -84,6 +84,29 @@ npm start
 
 The frontend defaults to `http://localhost:5173`, and the server defaults to `http://localhost:8080`.
 
+## Production deployment
+
+Configure the frontend host with:
+
+```env
+VITE_API_URL=https://your-express-api.example
+```
+
+Configure the backend host with:
+
+```env
+DB_URI=mongodb+srv://your-atlas-connection-string
+JWT_SECRET=your-long-production-secret
+FRONTEND_URL=https://your-frontend.example
+NODE_ENV=production
+```
+
+`VITE_API_URL` is public frontend configuration. Database credentials and
+`JWT_SECRET` must only be configured in the backend host's environment.
+
+The included `vercel.json` rewrites frontend routes to `index.html`, allowing
+direct visits to dashboard URLs.
+
 ## API Routes
 
 ### Users
