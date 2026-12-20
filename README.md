@@ -4,7 +4,7 @@ Vocab Buddy is a React and Express application for saving vocabulary words and t
 
 ## Features
 
-- Sign up and sign in from dedicated React pages
+- Sign up and sign in from dedicated, responsive React pages
 - Restore login state after a page refresh with HTTP-only JWT cookies
 - Use an authenticated dashboard with Search, Saved Words, and Settings tabs
 - Search the public dictionary API and save definitions
@@ -20,6 +20,8 @@ Vocab Buddy is a React and Express application for saving vocabulary words and t
 
 ```text
 src/
+  api.js              Shared authenticated API helper
+  Dashboard.jsx       Authenticated dashboard and tab routing
   context/            Authentication state
   dashboard/          Search, Saved Words, and Settings tabs
   hooks/              Reusable React hooks
@@ -57,26 +59,52 @@ server/
 npm install
 ```
 
-Create `server/.env`:
+Copy the environment templates:
+
+```bash
+cp .env.example .env
+cp server/.env.example server/.env
+```
+
+On Windows PowerShell, use:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item server/.env.example server/.env
+```
+
+The root `.env` configures the frontend API URL:
+
+```env
+VITE_API_URL=http://localhost:8080
+```
+
+`server/.env` configures the local backend:
 
 ```env
 DB_URI=mongodb://localhost/vocabBuddyDB
 JWT_SECRET=replace-with-a-long-random-secret
 FRONTEND_URL=http://localhost:5173
 PORT=8080
+NODE_ENV=development
 ```
 
 `DB_URI` is required for a hosted database. `JWT_SECRET` must be set before starting the server.
 
+When using MongoDB Atlas locally, add your Atlas connection string to `DB_URI`.
+Do not commit real credentials.
+
 ## Running the Application
 
-Start the frontend:
+Start the frontend and backend in separate terminals.
+
+Frontend:
 
 ```bash
 npm run dev
 ```
 
-Start the server:
+Backend:
 
 ```bash
 npm start
@@ -86,13 +114,19 @@ The frontend defaults to `http://localhost:5173`, and the server defaults to `ht
 
 ## Production deployment
 
-Configure the frontend host with:
+The frontend is configured for Vercel and the Express backend for a host such
+as Render.
+
+Configure Vercel with:
 
 ```env
 VITE_API_URL=https://your-express-api.example
 ```
 
-Configure the backend host with:
+The `VITE_API_URL` value must point to the deployed backend without a trailing
+slash or `/api` suffix.
+
+Configure Render or the backend host with:
 
 ```env
 DB_URI=mongodb+srv://your-atlas-connection-string
@@ -106,6 +140,24 @@ NODE_ENV=production
 
 The included `vercel.json` rewrites frontend routes to `index.html`, allowing
 direct visits to dashboard URLs.
+
+Render settings:
+
+```text
+Build command: npm ci && npm run build
+Start command: npm start
+```
+
+Configure Atlas Network Access to allow the backend host, and ensure the Atlas
+URI includes the `vocabBuddyDB` database name. A complete `DB_URI` has this
+shape:
+
+```env
+DB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/vocabBuddyDB
+```
+
+In production, cookie authentication requires HTTPS, exact CORS origin
+matching, and `FRONTEND_URL` without a trailing slash.
 
 ## API Routes
 
@@ -151,7 +203,10 @@ Run frontend tests in watch mode:
 npm run test:frontend:watch
 ```
 
-The server tests use Supertest and `mongodb-memory-server`, so they do not modify the configured database. Frontend tests use Vitest and React Testing Library with jsdom.
+The server tests use Supertest and `mongodb-memory-server`, so they do not
+modify the configured database. Frontend tests use Vitest and React Testing
+Library with jsdom. The current suite includes 9 server tests and 36 frontend
+tests.
 
 Run ESLint:
 
@@ -163,4 +218,5 @@ Build the frontend:
 
 ```bash
 npm run build
+```
 ```
