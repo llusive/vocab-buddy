@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../api';
 import { UserContext } from './userContext';
 
@@ -8,9 +8,12 @@ export const UserProvider = (props) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
+  const authRequestVersion = useRef(0);
 
   // Restore the authenticated user from the HTTP-only cookie after refresh
   useEffect(() => {
+    const requestVersion = ++authRequestVersion.current;
+
     const handleUnauthorized = () => {
       setCurrentUser(null);
       setAuthError("");
@@ -31,14 +34,20 @@ export const UserProvider = (props) => {
         return response.json();
       })
       .then(result => {
-        setCurrentUser(result?.data ?? null);
+        if (requestVersion === authRequestVersion.current) {
+          setCurrentUser(result?.data ?? null);
+        }
       })
       .catch(error => {
-        setCurrentUser(null);
-        setAuthError(error.message);
+        if (requestVersion === authRequestVersion.current) {
+          setCurrentUser(null);
+          setAuthError(error.message);
+        }
       })
       .finally(() => {
-        setIsAuthLoading(false);
+        if (requestVersion === authRequestVersion.current) {
+          setIsAuthLoading(false);
+        }
       });
     return () => {
       window.removeEventListener("auth:unauthorized", handleUnauthorized);
@@ -63,6 +72,9 @@ export const UserProvider = (props) => {
 
   // Login sets the authentication cookie and stores the public user data
   const handleUpdateUser = async (credentials) => {
+    authRequestVersion.current += 1;
+    setIsAuthLoading(false);
+
     const response = await apiFetch('/api/users/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

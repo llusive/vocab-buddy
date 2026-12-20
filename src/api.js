@@ -9,7 +9,7 @@ export const apiFetch = async (url, options = {}) => {
     ...options,
   });
 
-  if (response.status === 401) {
+  if (response.status === 401 && !url.endsWith("/api/users/me")) {
     window.dispatchEvent(new CustomEvent("auth:unauthorized"));
   }
 

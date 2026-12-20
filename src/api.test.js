@@ -35,3 +35,16 @@ test('does not dispatch auth:unauthorized for successful responses', async () =>
   expect(listener).not.toHaveBeenCalled();
   window.removeEventListener('auth:unauthorized', listener);
 });
+
+test('does not dispatch auth:unauthorized for the initial session check', async () => {
+  const listener = vi.fn();
+  window.addEventListener('auth:unauthorized', listener);
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    status: 401,
+  }));
+
+  await apiFetch('/api/users/me');
+
+  expect(listener).not.toHaveBeenCalled();
+  window.removeEventListener('auth:unauthorized', listener);
+});
