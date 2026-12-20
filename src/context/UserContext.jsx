@@ -18,9 +18,7 @@ export const UserProvider = (props) => {
 
     window.addEventListener("auth:unauthorized", handleUnauthorized);
 
-    fetch('/api/users/me', {
-      credentials: 'include',
-    })
+    apiFetch('/api/users/me')
       .then(async response => {
         if (response.status === 401) {
           return null;

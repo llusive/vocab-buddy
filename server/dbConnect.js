@@ -1,8 +1,9 @@
-import 'dotenv/config';
 import mongoose from 'mongoose';
 // Use 127.0.0.1 instead of localhost if local MongoDB resolution fails.
 const uri =
-  process.env.DB_URI || 'mongodb://localhost/vocabBuddyDB';
+  process.env.MONGODB_URI ||
+  process.env.DB_URI ||
+  'mongodb://localhost/vocabBuddyDB';
 const db = mongoose.connection;
 // Log connection errors that occur after the initial connection attempt
 db.on(
