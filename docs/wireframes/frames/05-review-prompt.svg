@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="title desc">
+  <title id="title">05 Review prompt</title>
+  <desc id="desc">Editable low-fidelity wireframe for Vocab Buddy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+  <g id="screen-05-review-prompt">
+    <rect x="0" y="0" width="390" height="844" rx="0" fill="#F8FAFC" stroke="none" stroke-width="1"/>
+    <rect x="20" y="20" width="350" height="804" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="24" y="34" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start" letter-spacing="0">Vocab Buddy</text><text x="366" y="33" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#64748B" text-anchor="end" letter-spacing="0">v1.1</text><text x="24" y="58" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="start" letter-spacing="0">Build vocabulary. Remember it longer.</text><rect x="47" y="82" width="49" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><text x="71.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Search</text><rect x="108" y="82" width="49" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><text x="132.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Cards</text><rect x="169" y="82" width="49" height="44" rx="8" fill="#4F46E5" stroke="#4F46E5" stroke-width="1"/><text x="193.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">Review</text><rect x="230" y="82" width="49" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><text x="254.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Stats</text><rect x="291" y="82" width="49" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><text x="315.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Settings</text><line x1="20" y1="143" x2="370" y2="143" stroke="#CBD5E1" stroke-width="1"/><text x="195" y="182" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">3 cards due</text>
+      <rect x="48" y="238" width="294" height="326" rx="18" fill="#EEF2FF" stroke="#CBD5E1" stroke-width="1"/>
+      <rect x="42" y="231" width="306" height="326" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+      <rect x="36" y="224" width="318" height="326" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="195" y="280" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#4F46E5" text-anchor="middle" letter-spacing="2">REVIEW</text>
+      <text x="195" y="356" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F172A" text-anchor="middle" letter-spacing="0">resilient</text>
+      <text x="195" y="388" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Can you remember the definition?</text>
+      <rect x="52" y="478" width="286" height="44" rx="8" fill="#4F46E5" stroke="#4F46E5" stroke-width="1"/><text x="195" y="505" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">Reveal answer</text>
+      <text x="195" y="606" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Card 1 of 3</text>
+  </g>
+</svg>

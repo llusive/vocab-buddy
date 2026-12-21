@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="title desc">
+  <title id="title">06 Review answer</title>
+  <desc id="desc">Editable low-fidelity wireframe for Vocab Buddy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+  <g id="screen-06-review-answer">
+    <rect x="0" y="0" width="390" height="844" rx="0" fill="#F8FAFC" stroke="none" stroke-width="1"/>
+    <rect x="20" y="20" width="350" height="804" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="24" y="34" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start" letter-spacing="0">Vocab Buddy</text><text x="366" y="33" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#64748B" text-anchor="end" letter-spacing="0">v1.1</text><text x="24" y="58" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="start" letter-spacing="0">Build vocabulary. Remember it longer.</text><rect x="47" y="82" width="49" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><text x="71.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Search</text><rect x="108" y="82" width="49" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><text x="132.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Cards</text><rect x="169" y="82" width="49" height="44" rx="8" fill="#4F46E5" stroke="#4F46E5" stroke-width="1"/><text x="193.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">Review</text><rect x="230" y="82" width="49" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><text x="254.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Stats</text><rect x="291" y="82" width="49" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><text x="315.5" y="109" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Settings</text><line x1="20" y1="143" x2="370" y2="143" stroke="#CBD5E1" stroke-width="1"/><text x="195" y="178" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">3 cards due</text>
+      <rect x="36" y="214" width="318" height="430" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="195" y="260" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" fill="#0F172A" text-anchor="middle" letter-spacing="0">resilient</text>
+      <line x1="56" y1="286" x2="334" y2="286" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="56" y="322" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#4F46E5" text-anchor="start" letter-spacing="0">adjective</text>
+      <text x="56" y="350" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#0F172A" text-anchor="start" letter-spacing="0">Able to withstand or recover quickly</text>
+      <text x="56" y="374" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#0F172A" text-anchor="start" letter-spacing="0">from difficult conditions.</text>
+      <text x="56" y="414" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#64748B" text-anchor="start" letter-spacing="0">Example</text>
+      <text x="56" y="440" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start" letter-spacing="0">A resilient learner keeps practising.</text>
+      <text x="195" y="510" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A" text-anchor="middle" letter-spacing="0">How well did you remember?</text>
+      <rect x="52" y="536" width="88" height="44" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1"/><text x="96" y="563" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#DC2626" text-anchor="middle" letter-spacing="0">Bad</text>
+      <rect x="151" y="536" width="88" height="44" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1"/><text x="195" y="563" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#B45309" text-anchor="middle" letter-spacing="0">Unsure</text>
+      <rect x="250" y="536" width="88" height="44" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1"/><text x="294" y="563" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#15803D" text-anchor="middle" letter-spacing="0">Good</text>
+      <text x="195" y="694" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="middle" letter-spacing="0">Ratings determine the next review date.</text>
+  </g>
+</svg>
