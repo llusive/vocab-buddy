@@ -6,7 +6,7 @@ Vocab Buddy is a React and Express application for saving vocabulary words and t
 
 - Sign up and sign in from dedicated, responsive React pages
 - Restore login state after a page refresh with HTTP-only JWT cookies
-- Use an authenticated dashboard with Search, Flashcards, Review, and Settings tabs
+- Use an authenticated dashboard with Search, Flashcards, Review, Stats, and Settings tabs
 - Review due flashcards using Good, Unsure, and Bad memory ratings
 - Search the public dictionary API and save definitions
 - Create, list, and remove flashcards for the authenticated user
@@ -24,7 +24,7 @@ src/
   api.js              Shared authenticated API helper
   Dashboard.jsx       Authenticated dashboard and tab routing
   context/            Authentication state
-  dashboard/          Search, Flashcards, Review, and Settings tabs
+  dashboard/          Search, Flashcards, Review, Stats, and Settings tabs
   hooks/              Reusable React hooks
   tests/              Frontend test setup
 server/
@@ -46,6 +46,7 @@ server/
 | `/dashboard/search` | Search the dictionary and save words |
 | `/dashboard/flashcards` | View and remove flashcards |
 | `/dashboard/review` | Review flashcards that are due |
+| `/dashboard/stats` | View flashcard and review statistics |
 | `/dashboard/settings` | Update account details or password |
 | Any unknown route | Show a 404 page |
 

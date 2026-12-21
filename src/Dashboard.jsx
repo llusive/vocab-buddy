@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowPathIcon,
+  ChartBarIcon,
   Cog6ToothIcon,
   MagnifyingGlassIcon,
   RectangleStackIcon
@@ -12,11 +13,13 @@ import FlashcardsTab from "./dashboard/FlashcardsTab";
 import ReviewTab from "./dashboard/ReviewTab";
 import SearchTab from "./dashboard/SearchTab";
 import SettingsTab from "./dashboard/SettingsTab";
+import StatsTab from "./dashboard/StatsTab";
 
 const tabs = [
   { id: "search", label: "Search", Icon: MagnifyingGlassIcon },
   { id: "flashcards", label: "Flashcards", Icon: RectangleStackIcon },
   { id: "review", label: "Review", Icon: ArrowPathIcon },
+  { id: "stats", label: "Stats", Icon: ChartBarIcon },
   { id: "settings", label: "Settings", Icon: Cog6ToothIcon },
 ];
 
@@ -150,6 +153,13 @@ export default function Dashboard() {
               flashcards={flashcards}
               isLoadingFlashcards={isLoadingFlashcards}
               onFlashcardReviewed={updateReviewedFlashcard}
+            />
+          )}
+          {activeTab === "stats" && (
+            <StatsTab
+              flashcards={flashcards}
+              isLoadingFlashcards={isLoadingFlashcards}
+              flashcardsError={flashcardsError}
             />
           )}
           {activeTab === "settings" && (
