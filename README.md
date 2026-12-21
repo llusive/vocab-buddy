@@ -1,88 +1,82 @@
 # Vocab Buddy
 
-Vocab Buddy is a React and Express application for saving vocabulary words and their meanings. The server uses MongoDB for storage, bcrypt for password hashing, and JWT cookies for authentication.
+Vocab Buddy is a full-stack vocabulary flashcard app. It lets you look up
+English words in a public dictionary, save their definitions as flashcards,
+review cards on a schedule, and track your progress over time.
+
+The app uses React and Vite for the frontend, Express for the API, and MongoDB
+for storage. Accounts are protected with bcrypt password hashing and
+HTTP-only JWT cookies.
+
+## How it works
+
+1. Create an account and sign in.
+2. Search for an English word in the **Search** tab.
+3. Save a dictionary result as a flashcard.
+4. Open **Review** to reveal definitions and rate your recall as Good, Unsure,
+   or Bad.
+5. Use **Flashcards**, **Stats**, and **Settings** to manage cards, follow your
+   progress, and update your account.
+
+New flashcards are available to review immediately. A Good rating increases
+the review interval, an Unsure rating schedules the card for the next day, and
+a Bad rating brings it back after 10 minutes.
 
 ## Features
 
-- Sign up and sign in from dedicated, responsive React pages
-- Restore login state after a page refresh with HTTP-only JWT cookies
-- Use an authenticated dashboard with Search, Flashcards, Review, Stats, and Settings tabs
-- Review due flashcards using Good, Unsure, and Bad memory ratings
-- Search the public dictionary API and save definitions
-- Create, list, and remove flashcards for the authenticated user
-- Update an email address or password
-- Sign out or delete an account
-- Handle expired sessions, global 401 responses, and unknown routes
-- Hash and compare passwords with bcrypt
-- Validate MongoDB IDs and handle API errors
-- Test the server with Supertest and the frontend with Vitest
+- Responsive sign-up and sign-in pages
+- Dictionary search using the Free Dictionary API
+- Personal flashcard collections with duplicate protection
+- Scheduled reviews with Good, Unsure, and Bad recall ratings
+- Review counts, lapses, streaks, due-card counts, and average intervals
+- Account, email, password, sign-out, and account deletion controls
+- Persistent sessions using HTTP-only authentication cookies
+- Server integration tests and React component tests
 
-## Project Structure
+## Prerequisites
 
-```text
-src/
-  api.js              Shared authenticated API helper
-  Dashboard.jsx       Authenticated dashboard and tab routing
-  context/            Authentication state
-  dashboard/          Search, Flashcards, Review, Stats, and Settings tabs
-  hooks/              Reusable React hooks
-  tests/              Frontend test setup
-server/
-  app.js              Express application and middleware
-  server.js           Database startup and HTTP listener
-  controllers/        Request handlers
-  middleware/         Authentication middleware
-  models/             Mongoose schemas
-  routes/             Express routes
-  tests/              API integration tests
-```
+Install these before starting:
 
-## Frontend Routes
+- **Node.js 20.19+ on 20.x, 22.13+ on 22.x, or 24+**
+- **npm**
+- **MongoDB**
+  - A local MongoDB server, or
+  - A MongoDB Atlas database and its connection string
 
-| Route | Description |
-| --- | --- |
-| `/signup` | Create an account |
-| `/signin` | Sign in |
-| `/dashboard/search` | Search the dictionary and save words |
-| `/dashboard/flashcards` | View and remove flashcards |
-| `/dashboard/review` | Review flashcards that are due |
-| `/dashboard/stats` | View flashcard and review statistics |
-| `/dashboard/settings` | Update account details or password |
-| Any unknown route | Show a 404 page |
+## Local setup
 
-## Requirements
+Run all commands from the repository root.
 
-- Node.js 20 or newer
-- npm
-- MongoDB, either local or hosted
-
-## Installation
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-Copy the environment templates:
+### 2. Start MongoDB
+
+If MongoDB is installed locally, start its service or run `mongod`.
+
+If you use Atlas, create a database user, allow your IP address in Atlas
+Network Access, and copy the connection string for the next step.
+
+### 3. Configure the backend
+
+Copy the backend environment template.
+
+On macOS, Linux, or Git Bash:
 
 ```bash
-cp .env.example .env
 cp server/.env.example server/.env
 ```
 
-On Windows PowerShell, use:
+On Windows PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
 Copy-Item server/.env.example server/.env
 ```
 
-The root `.env` configures the frontend API URL:
-
-```env
-VITE_API_URL=http://localhost:8080
-```
-
-`server/.env` configures the local backend:
+Edit `server/.env`:
 
 ```env
 DB_URI=mongodb://localhost/vocabBuddyDB
@@ -92,93 +86,164 @@ PORT=8080
 NODE_ENV=development
 ```
 
-`DB_URI` is required for a hosted database. `JWT_SECRET` must be set before starting the server.
+- For Atlas, replace `DB_URI` with your connection string and keep the
+  `vocabBuddyDB` database name in the URI.
+- Replace `JWT_SECRET` before starting the backend. You can generate one with:
 
-When using MongoDB Atlas locally, add your Atlas connection string to `DB_URI`.
-Do not commit real credentials.
+  ```bash
+  node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+  ```
 
-## Running the Application
+- Do not commit `server/.env`; it is ignored by Git.
 
-Start the frontend and backend in separate terminals.
+The default frontend configuration works with Vite's local `/api` proxy. You
+do not need a root `.env` file for the normal local setup.
 
-Frontend:
+### 4. Start the backend
 
-```bash
-npm run dev
-```
-
-Backend:
+In the first terminal:
 
 ```bash
 npm start
 ```
 
-The frontend defaults to `http://localhost:5173`, and the server defaults to `http://localhost:8080`.
+The API will be available at `http://localhost:8080`. Startup stops with an
+error if MongoDB cannot be reached, so confirm that the database is available
+if this command fails.
+
+### 5. Start the frontend
+
+In a second terminal:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+## Local configuration reference
+
+### Backend: `server/.env`
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DB_URI` | No* | MongoDB connection string |
+| `MONGODB_URI` | No* | Alternative MongoDB connection string; takes precedence over `DB_URI` |
+| `JWT_SECRET` | Yes | Secret used to sign authentication tokens |
+| `FRONTEND_URL` | Yes locally | Exact frontend origin allowed by CORS |
+| `PORT` | No | API port; defaults to `8080` |
+| `NODE_ENV` | No | Set to `development` locally and `production` on a production host |
+
+`*` If neither MongoDB variable is set, the backend uses
+`mongodb://localhost/vocabBuddyDB`.
+
+### Frontend: `.env`
+
+The repository includes `.env.example`. Copy it only when you need to override
+the frontend API location:
+
+```env
+VITE_API_URL=
+```
+
+Keep it blank for normal local development; Vite proxies relative `/api`
+requests to `http://localhost:8080`. For a backend on another origin, set
+`VITE_API_URL` to that origin, for example:
+
+```env
+VITE_API_URL=https://api.example.com
+```
+
+## Using the app
+
+After both processes are running:
+
+1. Visit `http://localhost:5173`.
+2. Sign up at `/signup`.
+3. Sign in at `/signin`.
+4. Search for a word on the Search tab and save it.
+5. Review the saved card on the Review tab.
+
+## Frontend routes
+
+| Route | Description |
+| --- | --- |
+| `/` | Redirect to sign-up |
+| `/signup` | Create an account |
+| `/signin` | Sign in |
+| `/dashboard/search` | Search the dictionary and save words |
+| `/dashboard/flashcards` | View and remove flashcards |
+| `/dashboard/review` | Review cards that are due |
+| `/dashboard/stats` | View flashcard and review statistics |
+| `/dashboard/settings` | Update or delete the account |
+| Any unknown route | Show the 404 page |
 
 ## Production deployment
 
-The frontend is configured for Vercel and the Express backend for a host such
-as Render.
+The included configuration targets Vercel for the frontend and an Express
+host such as Render for the backend.
 
-Vercel uses the same-origin `/api` proxy configured in `vercel.json`. Leave
-`VITE_API_URL` unset in Vercel.
+### Vercel frontend
 
-For local development, the root `.env` uses:
+Use these settings:
 
-```env
-VITE_API_URL=http://localhost:8080
+```text
+Build command: npm run build
+Output directory: dist
 ```
 
-This avoids third-party cookie restrictions on mobile browsers by keeping the
-production API under the Vercel origin.
+Leave `VITE_API_URL` unset so API requests use the same-origin `/api` proxy in
+`vercel.json`. The included rewrite sends `/api` requests to
+`https://vocab-buddy.onrender.com/api` and sends direct frontend route visits
+to `index.html`.
 
-Configure Render or the backend host with:
+Change the backend destination in `vercel.json` when deploying a different
+API.
+
+### Express backend
+
+Configure these variables on the backend host:
 
 ```env
-DB_URI=mongodb+srv://your-atlas-connection-string
+DB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/vocabBuddyDB
 JWT_SECRET=your-long-production-secret
 FRONTEND_URL=https://your-frontend.example
 NODE_ENV=production
 ```
 
-`VITE_API_URL` is public frontend configuration. Database credentials and
-`JWT_SECRET` must only be configured in the backend host's environment.
-
-The included `vercel.json` rewrites frontend routes to `index.html`, allowing
-direct visits to dashboard URLs.
-
-Render settings:
+Example Render commands:
 
 ```text
 Build command: npm ci && npm run build
 Start command: npm start
 ```
 
-Configure Atlas Network Access to allow the backend host, and ensure the Atlas
-URI includes the `vocabBuddyDB` database name. A complete `DB_URI` has this
-shape:
+Production cookie authentication requires:
 
-```env
-DB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/vocabBuddyDB
-```
+- HTTPS
+- An exact `FRONTEND_URL` match with the frontend origin
+- No trailing slash in `FRONTEND_URL`
+- Backend host access allowed in MongoDB Atlas Network Access
 
-In production, cookie authentication requires HTTPS, exact CORS origin
-matching, and `FRONTEND_URL` without a trailing slash.
+`VITE_API_URL` is public frontend configuration. Keep database credentials and
+`JWT_SECRET` only in backend environment variables.
 
-## API Routes
+## API routes
+
+All authenticated routes use the HTTP-only `authToken` cookie.
 
 ### Users
 
 | Method | Route | Authentication | Description |
 | --- | --- | --- | --- |
 | `POST` | `/api/users/create` | No | Create a user |
-| `POST` | `/api/users/login` | No | Login and set an authentication cookie |
+| `POST` | `/api/users/login` | No | Sign in and set the authentication cookie |
 | `POST` | `/api/users/logout` | No | Clear the authentication cookie |
 | `GET` | `/api/users/me` | Yes | Return the authenticated user |
 | `GET` | `/api/users` | No | Return all users |
 | `PATCH` | `/api/users/:userId` | Yes, owner | Update profile fields |
 | `PATCH` | `/api/users/:userId/password` | Yes, owner | Update a password |
-| `DELETE` | `/api/users/:userId` | Yes, owner | Delete a user |
+| `DELETE` | `/api/users/:userId` | Yes, owner | Delete a user and their flashcards |
 
 ### Flashcards
 
@@ -190,15 +255,35 @@ matching, and `FRONTEND_URL` without a trailing slash.
 | `POST` | `/api/flashcards/:flashcardId/review` | Yes, owner | Record a review and schedule the next one |
 | `DELETE` | `/api/flashcards/:flashcardId` | Yes, owner | Delete a flashcard |
 
-## Testing
+## Project structure
 
-Run all server and frontend tests:
+```text
+src/
+  api.js              Authenticated API helper
+  Dashboard.jsx       Authenticated dashboard and tab routing
+  context/            Authentication state
+  dashboard/          Search, flashcard, review, stats, and settings views
+  hooks/              Reusable React hooks
+  tests/              Frontend test setup
+server/
+  app.js              Express application and middleware
+  server.js           Environment loading, database startup, and listener
+  controllers/        Request handlers
+  middleware/         Authentication middleware
+  models/             Mongoose schemas
+  routes/             Express routes
+  tests/              API integration tests
+```
+
+## Development commands
+
+Run both test suites:
 
 ```bash
 npm test
 ```
 
-Run each suite separately:
+Run one suite:
 
 ```bash
 npm run test:server
@@ -211,10 +296,9 @@ Run frontend tests in watch mode:
 npm run test:frontend:watch
 ```
 
-The server tests use Supertest and `mongodb-memory-server`, so they do not
-modify the configured database. Frontend tests use Vitest and React Testing
-Library with jsdom. The current suite includes 9 server tests and 36 frontend
-tests.
+Server tests use Supertest and `mongodb-memory-server`, so they do not modify
+the configured database. Frontend tests use Vitest, React Testing Library, and
+jsdom.
 
 Run ESLint:
 
@@ -222,9 +306,14 @@ Run ESLint:
 npm run lint
 ```
 
-Build the frontend:
+Build the production frontend:
 
 ```bash
 npm run build
 ```
+
+Preview the production frontend build:
+
+```bash
+npm run preview
 ```
