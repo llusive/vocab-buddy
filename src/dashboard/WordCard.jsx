@@ -5,7 +5,7 @@ export default function WordCard({
   action
 }) {
   return (
-    <article className="space-y-3 text-left">
+    <article className="space-y-3 overflow-wrap-anywhere text-left">
       {word && <h2 className="text-xl font-semibold">{word}</h2>}
       {phonetic && (
         <p className="text-gray-500 dark:text-gray-400">
