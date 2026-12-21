@@ -8,10 +8,39 @@ The app uses React and Vite for the frontend, Express for the API, and MongoDB
 for storage. Accounts are protected with bcrypt password hashing and
 HTTP-only JWT cookies.
 
+## Problem statement
+
+Learners can look up unfamiliar words, but useful vocabulary is often
+forgotten when word discovery and practice are kept in separate places. Vocab
+Buddy combines dictionary lookup, personal flashcards, scheduled review, and
+progress tracking in one workflow so learners can practise words at the point
+when review is most useful.
+
 ## Design
 
 - [Wireframes](docs/wireframes/README.md)
 - [Database](docs/database/README.md)
+
+## System overview
+
+```text
+Browser (React + Vite)
+        |
+        | HTTP/JSON and HTTP-only auth cookie
+        v
+Express API
+        |
+        | Mongoose
+        v
+MongoDB
+```
+
+The React frontend manages routes, forms, dashboard state, dictionary search,
+and review interactions. It sends authenticated requests to the Express API.
+The API validates requests, verifies the JWT cookie, applies account and
+flashcard rules, and reads or writes application data through Mongoose.
+MongoDB stores users and flashcards, with dictionary definitions embedded
+inside each flashcard document.
 
 ## How it works
 
@@ -26,6 +55,22 @@ HTTP-only JWT cookies.
 New flashcards are available to review immediately. A Good rating increases
 the review interval, an Unsure rating schedules the card for the next day, and
 a Bad rating brings it back after 10 minutes.
+
+## Review scheduling
+
+Review timing is stored on each flashcard as `nextReviewAt` and
+`reviewIntervalDays`:
+
+| Rating | Next review | Progress effect |
+| --- | --- | --- |
+| Good | At least 1 day; the previous interval is doubled | Increases the streak |
+| Unsure | 1 day | Resets the current streak |
+| Bad | 10 minutes | Resets the streak and increases the lapse count |
+
+A newly saved flashcard is due immediately. Only due cards are included in the
+review queue, and every rating updates the card's last review time, next review
+time, interval, review count, and relevant streak information. This is a
+lightweight interval scheduler rather than a full spaced-repetition algorithm.
 
 ## Features
 
@@ -322,3 +367,25 @@ Preview the production frontend build:
 ```bash
 npm run preview
 ```
+
+## Known limitations and planned improvements
+
+### Current limitations
+
+- Dictionary definitions are currently limited to the English dictionary
+  endpoint.
+- Flashcards contain definitions only; custom meanings, pronunciation audio,
+  images, and tags are not supported yet.
+- Review scheduling uses a small fixed interval strategy rather than a
+  personalized spaced-repetition model.
+- Review and progress data is personal and private, with no shared decks or
+  collaborative study.
+- Reminders are not sent outside the app.
+
+### Possible improvements
+
+- Add configurable review settings and more adaptive spacing.
+- Support custom flashcard content, tags, and deck organization.
+- Add in-app review reminders and offline-friendly review sessions.
+- Explore additional languages and richer dictionary results (though this might be dependent on the external API)
+- And more! feel free to suggest :D
