@@ -38,16 +38,6 @@ const ensureUserOwnership = (req, res) => {
   return true;
 };
 
-const getUsers = (req, res, next) => {
-  // finds all users
-  User.find({})
-    .select('-password')
-    .then(data => res.status(200).send({ result: 200, data: data }))
-    .catch(err => {
-      sendDatabaseError(res, err, next);
-    })
-}
-
 const getCurrentUser = (req, res, next) => {
   User.findById(req.userId)
     .select('-password')
@@ -230,5 +220,5 @@ const deleteUser = async (req, res, next) => {
 }
 
 export {
-  getUsers, getCurrentUser, createUser, loginUser, logoutUser, updateUser, updatePassword, deleteUser
+  getCurrentUser, createUser, loginUser, logoutUser, updateUser, updatePassword, deleteUser
 }
