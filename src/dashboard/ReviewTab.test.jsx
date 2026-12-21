@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ReviewTab from './ReviewTab';
 
@@ -14,6 +14,7 @@ const flashcard = {
 };
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -25,7 +26,11 @@ describe('ReviewTab', () => {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
-            data: { ...flashcard, reviewCount: 1 },
+            data: {
+              ...flashcard,
+              reviewCount: 1,
+              nextReviewAt: new Date('2999-01-01').toISOString(),
+            },
           }),
         });
       }
@@ -120,5 +125,29 @@ describe('ReviewTab', () => {
     expect(screen.getByRole('status').textContent).toContain(
       'Loading flashcards...',
     );
+  });
+
+  test('shows a flashcard when it becomes due without remounting', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+
+    render(
+      <ReviewTab
+        flashcards={[{
+          ...flashcard,
+          nextReviewAt: new Date('2026-01-01T00:00:30Z').toISOString(),
+        }]}
+        isLoadingFlashcards={false}
+        onFlashcardReviewed={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('No flashcards are due for review.')).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(screen.getByText('serendipity')).toBeTruthy();
   });
 });

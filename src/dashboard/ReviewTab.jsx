@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 import WordCard from "./WordCard";
 import { groupDefinitionsByPartOfSpeech } from "./groupDefinitionsByPartOfSpeech";
@@ -31,13 +31,23 @@ export default function ReviewTab({
 }) {
   const [isReviewing, setIsReviewing] = useState(false);
   const [isAnswerVisible, setIsAnswerVisible] = useState(false);
-  const [reviewedIds, setReviewedIds] = useState([]);
+  const [reviewUpdates, setReviewUpdates] = useState({});
   const [error, setError] = useState("");
-  const [queueTime] = useState(() => Date.now());
+  const [queueTime, setQueueTime] = useState(() => Date.now());
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setQueueTime(Date.now());
+    }, 60_000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   const dueFlashcards = flashcards
+    .map((flashcard) =>
+      reviewUpdates[flashcard._id] || flashcard
+    )
     .filter((flashcard) =>
-      !reviewedIds.includes(flashcard._id) &&
       new Date(flashcard.nextReviewAt).getTime() <= queueTime
     )
     .sort((first, second) =>
@@ -67,7 +77,10 @@ export default function ReviewTab({
         throw new Error(result.error || "Unable to record review.");
       }
 
-      setReviewedIds((ids) => [...ids, currentFlashcard._id]);
+      setReviewUpdates((updates) => ({
+        ...updates,
+        [currentFlashcard._id]: result.data,
+      }));
       setIsAnswerVisible(false);
       onFlashcardReviewed(result.data);
     } catch (requestError) {
