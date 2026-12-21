@@ -385,6 +385,10 @@ npm run preview
 - Review and progress data is personal and private, with no shared decks or
   collaborative study.
 - Reminders are not sent outside the app.
+- Email addresses are not verified.
+- Password requirements are not yet configurable or strongly enforced.
+- Password confirmation when signing up.
+- And probably more*
 
 ### Possible improvements
 
