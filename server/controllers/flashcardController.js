@@ -56,6 +56,14 @@ const createFlashcard = async (req, res, next) => {
       });
     }
 
+    // Invalid client data should be actionable rather than reported as a 500.
+    if (err?.name === 'ValidationError' || err?.name === 'CastError') {
+      return res.status(400).send({
+        result: 400,
+        error: err.message
+      });
+    }
+
     next(err);
   }
 }

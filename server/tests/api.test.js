@@ -255,6 +255,78 @@ test('creates a flashcard for an existing user', async () => {
   assert.equal(response.body.data.lapseCount, 0);
 });
 
+test('returns 400 for invalid flashcard data', async () => {
+  const user = await createUser();
+  const agent = request.agent(app);
+
+  await agent
+    .post('/api/users/login')
+    .send({
+      emailAddress: user.emailAddress,
+      password: 'test-password'
+    });
+
+  const missingWord = await agent
+    .post('/api/flashcards/create')
+    .send({ userId: user._id });
+
+  assert.equal(missingWord.status, 400);
+  assert.match(missingWord.body.error, /word/i);
+
+  const invalidDefinition = await agent
+    .post('/api/flashcards/create')
+    .send({
+      userId: user._id,
+      word: 'test',
+      definitions: [{}]
+    });
+
+  assert.equal(invalidDefinition.status, 400);
+  assert.match(invalidDefinition.body.error, /definition/i);
+});
+
+test('deleting an account deletes its flashcards', async () => {
+  const deletedUser = await createUser('deleted@example.com');
+  const retainedUser = await createUser('retained@example.com');
+  const deletedAgent = request.agent(app);
+  const retainedAgent = request.agent(app);
+
+  await deletedAgent
+    .post('/api/users/login')
+    .send({
+      emailAddress: deletedUser.emailAddress,
+      password: 'test-password'
+    });
+
+  await retainedAgent
+    .post('/api/users/login')
+    .send({
+      emailAddress: retainedUser.emailAddress,
+      password: 'test-password'
+    });
+
+  await deletedAgent
+    .post('/api/flashcards/create')
+    .send({ userId: deletedUser._id, word: 'delete-me' });
+
+  await retainedAgent
+    .post('/api/flashcards/create')
+    .send({ userId: retainedUser._id, word: 'keep-me' });
+
+  const response = await deletedAgent
+    .delete(`/api/users/${deletedUser._id}`);
+
+  assert.equal(response.status, 200);
+  assert.equal(
+    await Flashcard.countDocuments({ userId: deletedUser._id }),
+    0
+  );
+  assert.equal(
+    await Flashcard.countDocuments({ userId: retainedUser._id }),
+    1
+  );
+});
+
 test('lists due flashcards and schedules reviews by rating', async () => {
   const user = await createUser();
   const agent = request.agent(app);
