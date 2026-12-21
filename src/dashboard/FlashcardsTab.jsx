@@ -1,7 +1,19 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import WordCard from "./WordCard";
 import { apiFetch } from "../api";
 import { groupDefinitionsByPartOfSpeech } from "./groupDefinitionsByPartOfSpeech";
+
+const MIN_BATCH_SIZE = 2;
+const MAX_BATCH_SIZE = 4;
+const ESTIMATED_CARD_HEIGHT = 520;
+
+const getBatchSize = () => Math.min(
+  MAX_BATCH_SIZE,
+  Math.max(
+    MIN_BATCH_SIZE,
+    Math.ceil(window.innerHeight / ESTIMATED_CARD_HEIGHT),
+  ),
+);
 
 export default function FlashcardsTab({
   flashcards,
@@ -12,10 +24,53 @@ export default function FlashcardsTab({
   const [deleteError, setDeleteError] = useState("");
   const [deletingId, setDeletingId] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [batchSize] = useState(getBatchSize);
+  const [visibleCount, setVisibleCount] = useState(batchSize);
+  const loadMoreRef = useRef(null);
   const normalizedSearchTerm = searchTerm.trim().toLowerCase();
   const filteredFlashcards = flashcards.filter((flashcard) =>
     flashcard.word.toLowerCase().includes(normalizedSearchTerm),
   );
+  const supportsIntersectionObserver = (
+    typeof IntersectionObserver !== "undefined"
+  );
+  const displayedFlashcards = supportsIntersectionObserver
+    ? filteredFlashcards.slice(0, visibleCount)
+    : filteredFlashcards;
+
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (
+      !supportsIntersectionObserver ||
+      !sentinel ||
+      visibleCount >= filteredFlashcards.length
+    ) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+
+        observer.disconnect();
+        setVisibleCount((count) =>
+          Math.min(
+            count + batchSize,
+            filteredFlashcards.length,
+          )
+        );
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [
+    batchSize,
+    filteredFlashcards.length,
+    supportsIntersectionObserver,
+    visibleCount,
+  ]);
 
   const deleteFlashcard = async (flashcardId) => {
     // Track the specific record so other remove buttons remain usable.
@@ -51,7 +106,10 @@ export default function FlashcardsTab({
           id="flashcard-search"
           type="search"
           value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
+          onChange={(event) => {
+            setSearchTerm(event.target.value);
+            setVisibleCount(batchSize);
+          }}
           placeholder="Look up a flashcard word"
           className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
         />
@@ -72,10 +130,16 @@ export default function FlashcardsTab({
           <p>No flashcards match your search.</p>
         )}
 
-      {filteredFlashcards.map((flashcard) => (
+      {displayedFlashcards.map((flashcard, index) => (
         <div
           key={flashcard._id}
-          className="rounded-lg border border-gray-300 p-4 dark:border-gray-700"
+          className="flashcard-list-card rounded-lg border border-gray-300 p-4 dark:border-gray-700"
+          style={{
+            "--card-delay": `${Math.min(
+              index % batchSize,
+              6,
+            ) * 45}ms`,
+          }}
         >
           <WordCard
             word={flashcard.word}
@@ -95,6 +159,10 @@ export default function FlashcardsTab({
           />
         </div>
       ))}
+      {supportsIntersectionObserver &&
+        visibleCount < filteredFlashcards.length && (
+          <div ref={loadMoreRef} aria-hidden="true" className="h-1" />
+        )}
     </div>
   );
 }

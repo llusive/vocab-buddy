@@ -131,6 +131,11 @@ p {
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.06);
 }
 
+.flashcard-list-card {
+  animation: review-card-in 180ms ease-out both;
+  animation-delay: var(--card-delay);
+}
+
 @keyframes review-card-in {
   from {
     opacity: 0;
@@ -170,11 +175,13 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .review-card,
   .review-card--exiting,
+  .flashcard-list-card,
   .review-answer,
   .review-stack-layer {
     animation: none;
     transition: none;
   }
+
 }
 
 code,

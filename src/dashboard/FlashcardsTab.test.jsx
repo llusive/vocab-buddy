@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import FlashcardsTab from './FlashcardsTab';
 
@@ -90,6 +90,57 @@ describe('FlashcardsTab', () => {
     ).toBeTruthy();
     expect(screen.queryByText('hello')).toBeNull();
     expect(screen.queryByText('world')).toBeNull();
+  });
+
+  test('renders flashcards in viewport-sized batches', () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    let loadMore;
+
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback) {
+        loadMore = callback;
+      }
+
+      observe = observe;
+      disconnect = disconnect;
+    });
+
+    const flashcards = Array.from({ length: 25 }, (_, index) => ({
+      _id: `flashcard-${index}`,
+      word: `word-${index}`,
+      definitions: [],
+    }));
+
+    render(
+      <FlashcardsTab
+        flashcards={flashcards}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardDeleted={vi.fn()}
+      />,
+    );
+
+    const initialCount = screen.getAllByText(/^word-/).length;
+    expect(initialCount).toBeGreaterThanOrEqual(2);
+    expect(initialCount).toBeLessThanOrEqual(4);
+    expect(screen.queryByText(`word-${initialCount}`)).toBeNull();
+
+    act(() => {
+      loadMore([{ isIntersecting: true }]);
+    });
+
+    expect(screen.getAllByText(/^word-/)).toHaveLength(initialCount * 2);
+    expect(screen.getByText('word-0')).toBeTruthy();
+
+    while (screen.getAllByText(/^word-/).length < 25) {
+      act(() => {
+        loadMore([{ isIntersecting: true }]);
+      });
+    }
+
+    expect(screen.getAllByText(/^word-/)).toHaveLength(25);
+    expect(disconnect).toHaveBeenCalled();
   });
 
   test('shows remove errors', async () => {
