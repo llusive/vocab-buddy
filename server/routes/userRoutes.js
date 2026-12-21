@@ -9,11 +9,6 @@ router.get('/me', authenticate, (req, res, next) => {
   userController.getCurrentUser(req, res, next);
 })
 
-// Lists public user data; password is excluded by the controller query.
-router.get('/', (req, res, next) => {
-  userController.getUsers(req, res, next);
-})
-
 // Adds a POST route to create a new user
 router.post('/create', (req, res, next) => {
   userController.createUser(req, res, next);

@@ -290,7 +290,6 @@ All authenticated routes use the HTTP-only `authToken` cookie.
 | `POST` | `/api/users/login` | No | Sign in and set the authentication cookie |
 | `POST` | `/api/users/logout` | No | Clear the authentication cookie |
 | `GET` | `/api/users/me` | Yes | Return the authenticated user |
-| `GET` | `/api/users` | No | Return all users |
 | `PATCH` | `/api/users/:userId` | Yes, owner | Update profile fields |
 | `PATCH` | `/api/users/:userId/password` | Yes, owner | Update a password |
 | `DELETE` | `/api/users/:userId` | Yes, owner | Delete a user and their flashcards |

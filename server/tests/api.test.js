@@ -526,6 +526,13 @@ test('returns 404 for unknown routes', async () => {
   assert.equal(response.body.error, 'Route not found');
 });
 
+test('does not expose the user collection', async () => {
+  const response = await request(app).get('/api/users');
+
+  assert.equal(response.status, 404);
+  assert.equal(response.body.error, 'Route not found');
+});
+
 test('protects flashcard endpoints and filters results by user', async () => {
   const firstUser = await createUser('first@example.com');
   const secondUser = await createUser('second@example.com');
