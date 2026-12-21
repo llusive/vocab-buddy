@@ -10,11 +10,16 @@ HTTP-only JWT cookies.
 
 ## Problem statement
 
-Learners can look up unfamiliar words, but useful vocabulary is often
-forgotten when word discovery and practice are kept in separate places. Vocab
-Buddy combines dictionary lookup, personal flashcards, scheduled review, and
-progress tracking in one workflow so learners can practise words at the point
-when review is most useful.
+Learners often discover unfamiliar words in a dictionary but practise them
+later in a separate flashcard app. This disconnect makes it easy to forget
+words before reviewing them.
+
+Traditional flashcard apps are usually general-purpose and require users to
+create and organise content manually. Vocab Buddy instead focuses specifically
+on vocabulary learning by combining dictionary lookup, flashcard creation,
+scheduled review, and progress tracking in one streamlined workflow. This
+reduces setup and helps learners move directly from discovering a word to
+practising it.
 
 ## Design
 
