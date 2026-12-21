@@ -31,6 +31,7 @@ export default function StatsTab({
   const [statsTime, setStatsTime] = useState(() => Date.now());
 
   useEffect(() => {
+    // Recalculate due-card counts as scheduled cards become eligible.
     const intervalId = window.setInterval(() => {
       setStatsTime(Date.now());
     }, 60_000);
@@ -57,6 +58,7 @@ export default function StatsTab({
   const activeStreakCards = flashcards.filter(
     (flashcard) => Number(flashcard.streak) > 0,
   ).length;
+  // Current streaks reset after lapses; bestStreak preserves the historical peak.
   const longestStreak = flashcards.reduce(
     (longest, flashcard) =>
       Math.max(longest, Number(flashcard.bestStreak || 0)),

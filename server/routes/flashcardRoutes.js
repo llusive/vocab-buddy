@@ -8,6 +8,7 @@ router.get('/', authenticate, (req, res, next) => {
   flashcardController.getFlashcards(req, res, next);
 })
 
+// Keep a server-side due query for consumers that do not load the full collection.
 router.get('/due', authenticate, (req, res, next) => {
   flashcardController.getDueFlashcards(req, res, next);
 })
@@ -17,6 +18,7 @@ router.post('/create', authenticate, (req, res, next) => {
   flashcardController.createFlashcard(req, res, next);
 })
 
+// Schedule changes are calculated server-side from the authenticated card owner.
 router.post('/:flashcardId/review', authenticate, (req, res, next) => {
   flashcardController.reviewFlashcard(req, res, next);
 })

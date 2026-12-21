@@ -40,6 +40,7 @@ export default function ReviewTab({
   const exitTimerRef = useRef(null);
 
   useEffect(() => {
+    // Refresh the client queue clock so newly due cards appear without navigation.
     const intervalId = window.setInterval(() => {
       setQueueTime(Date.now());
     }, 60_000);
@@ -52,6 +53,7 @@ export default function ReviewTab({
   }, []);
 
   const dueFlashcards = flashcards
+    // Local updates win until the dashboard refreshes the shared collection.
     .map((flashcard) =>
       reviewUpdates[flashcard._id] || flashcard
     )
@@ -90,6 +92,7 @@ export default function ReviewTab({
       }
 
       setIsExiting(true);
+      // Advance the queue after the exit animation, not before.
       exitTimerRef.current = window.setTimeout(() => {
         setReviewUpdates((updates) => ({
           ...updates,
@@ -157,6 +160,7 @@ export default function ReviewTab({
             data-testid="review-stack-layer"
             aria-hidden="true"
             style={{
+              // Backing cards remain capped visually regardless of queue length.
               top: `${index * 7}px`,
               transform: `scale(${1 - (stackDepth - index) * 0.015})`,
               zIndex: index,

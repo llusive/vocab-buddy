@@ -7,6 +7,7 @@ const MIN_BATCH_SIZE = 2;
 const MAX_BATCH_SIZE = 4;
 const ESTIMATED_CARD_HEIGHT = 520;
 
+// Keep the initial DOM small while using taller viewports to show more cards.
 const getBatchSize = () => Math.min(
   MAX_BATCH_SIZE,
   Math.max(
@@ -34,6 +35,7 @@ export default function FlashcardsTab({
   const supportsIntersectionObserver = (
     typeof IntersectionObserver !== "undefined"
   );
+  // Browsers without IntersectionObserver retain a complete, usable list.
   const displayedFlashcards = supportsIntersectionObserver
     ? filteredFlashcards.slice(0, visibleCount)
     : filteredFlashcards;
@@ -52,6 +54,7 @@ export default function FlashcardsTab({
       ([entry]) => {
         if (!entry.isIntersecting) return;
 
+        // Disconnect before appending so one intersection loads exactly one batch.
         observer.disconnect();
         setVisibleCount((count) =>
           Math.min(

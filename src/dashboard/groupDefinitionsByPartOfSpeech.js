@@ -1,3 +1,4 @@
+// Flashcards store flat definitions but WordCard expects meaning groups.
 export const groupDefinitionsByPartOfSpeech = (definitions) =>
   definitions.reduce((groups, definition) => {
     const partOfSpeech = definition.partOfSpeech || "uncategorised";
