@@ -24,6 +24,8 @@ const ratings = [
   },
 ];
 
+const MAX_BACKING_CARDS = 3;
+
 export default function ReviewTab({
   flashcards,
   isLoadingFlashcards,
@@ -60,7 +62,10 @@ export default function ReviewTab({
       new Date(first.nextReviewAt) - new Date(second.nextReviewAt)
     );
   const currentFlashcard = dueFlashcards[0];
-  const stackDepth = Math.min(3, Math.max(0, dueFlashcards.length - 1));
+  const stackDepth = Math.min(
+    MAX_BACKING_CARDS,
+    Math.max(0, dueFlashcards.length - 1),
+  );
 
   const submitReview = async (rating) => {
     if (!currentFlashcard) return;
@@ -156,6 +161,7 @@ export default function ReviewTab({
               transform: `scale(${1 - (stackDepth - index) * 0.015})`,
               zIndex: index,
               "--stack-delay": `${index * 45}ms`,
+              "--stack-opacity": 0.75 - (stackDepth - index - 1) * 0.25,
             }}
           />
         ))}
