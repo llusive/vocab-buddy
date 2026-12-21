@@ -113,6 +113,41 @@ describe('ReviewTab', () => {
     );
   });
 
+  test('shows at most three backing cards in the review stack', () => {
+    const flashcards = Array.from({ length: 6 }, (_, index) => ({
+      ...flashcard,
+      _id: `flashcard-${index}`,
+      word: `word-${index}`,
+    }));
+
+    render(
+      <ReviewTab
+        flashcards={flashcards}
+        isLoadingFlashcards={false}
+        onFlashcardReviewed={vi.fn()}
+      />,
+    );
+
+    expect(screen.getAllByTestId('review-stack-layer')).toHaveLength(3);
+    expect(screen.getByText('6 due')).toBeTruthy();
+  });
+
+  test('shows the dashed empty queue treatment', () => {
+    render(
+      <ReviewTab
+        flashcards={[]}
+        isLoadingFlashcards={false}
+        onFlashcardReviewed={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText('No flashcards are due for review.')
+        .closest('div')
+        .classList.contains('border-dashed'),
+    ).toBe(true);
+  });
+
   test('uses the existing loading state on an initial visit', () => {
     render(
       <ReviewTab

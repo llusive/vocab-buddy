@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api";
 import WordCard from "./WordCard";
 import { groupDefinitionsByPartOfSpeech } from "./groupDefinitionsByPartOfSpeech";
@@ -34,6 +34,8 @@ export default function ReviewTab({
   const [reviewUpdates, setReviewUpdates] = useState({});
   const [error, setError] = useState("");
   const [queueTime, setQueueTime] = useState(() => Date.now());
+  const [isExiting, setIsExiting] = useState(false);
+  const exitTimerRef = useRef(null);
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -41,6 +43,10 @@ export default function ReviewTab({
     }, 60_000);
 
     return () => window.clearInterval(intervalId);
+  }, []);
+
+  useEffect(() => () => {
+    window.clearTimeout(exitTimerRef.current);
   }, []);
 
   const dueFlashcards = flashcards
@@ -54,6 +60,7 @@ export default function ReviewTab({
       new Date(first.nextReviewAt) - new Date(second.nextReviewAt)
     );
   const currentFlashcard = dueFlashcards[0];
+  const stackDepth = Math.min(3, Math.max(0, dueFlashcards.length - 1));
 
   const submitReview = async (rating) => {
     if (!currentFlashcard) return;
@@ -77,15 +84,19 @@ export default function ReviewTab({
         throw new Error(result.error || "Unable to record review.");
       }
 
-      setReviewUpdates((updates) => ({
-        ...updates,
-        [currentFlashcard._id]: result.data,
-      }));
-      setIsAnswerVisible(false);
-      onFlashcardReviewed(result.data);
+      setIsExiting(true);
+      exitTimerRef.current = window.setTimeout(() => {
+        setReviewUpdates((updates) => ({
+          ...updates,
+          [currentFlashcard._id]: result.data,
+        }));
+        setIsAnswerVisible(false);
+        setIsExiting(false);
+        setIsReviewing(false);
+        onFlashcardReviewed(result.data);
+      }, 220);
     } catch (requestError) {
       setError(requestError.message);
-    } finally {
       setIsReviewing(false);
     }
   };
@@ -104,7 +115,10 @@ export default function ReviewTab({
 
   if (!currentFlashcard) {
     return (
-      <div className="py-6 text-center">
+      <div
+        className="flex min-h-72 flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 text-center dark:border-gray-700 dark:bg-gray-900/40"
+        aria-live="polite"
+      >
         <h2 className="text-lg font-semibold">All caught up</h2>
         <p className="mt-1 text-gray-500 dark:text-gray-400">
           No flashcards are due for review.
@@ -120,49 +134,81 @@ export default function ReviewTab({
           {error}
         </p>
       )}
-      <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+      <p
+        className="text-center text-sm text-gray-500 dark:text-gray-400"
+        aria-live="polite"
+      >
         {dueFlashcards.length} due
       </p>
 
-      <div className="rounded-lg border border-gray-300 p-5 dark:border-gray-700">
-        <h2 className="text-center text-2xl font-semibold">
-          {currentFlashcard.word}
-        </h2>
+      <div
+        className="relative"
+        style={{ paddingTop: `${stackDepth * 7}px` }}
+      >
+        {Array.from({ length: stackDepth }, (_, index) => (
+          <div
+            key={index}
+            className="review-stack-layer absolute inset-x-0 rounded-xl border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-950"
+            data-testid="review-stack-layer"
+            aria-hidden="true"
+            style={{
+              top: `${index * 7}px`,
+              transform: `scale(${1 - (stackDepth - index) * 0.015})`,
+              zIndex: index,
+              "--stack-delay": `${index * 45}ms`,
+            }}
+          />
+        ))}
 
-        {isAnswerVisible ? (
-          <div className="mt-5">
-            <WordCard
-              word=""
-              meanings={groupDefinitionsByPartOfSpeech(
-                currentFlashcard.definitions,
-              )}
-            />
-            <div className="mt-6 grid gap-2 sm:grid-cols-3">
-              {ratings.map((rating) => (
-                <button
-                  key={rating.value}
-                  type="button"
-                  disabled={isReviewing}
-                  onClick={() => submitReview(rating.value)}
-                  className={`rounded-lg border px-3 py-2 font-medium disabled:cursor-wait disabled:opacity-60 ${rating.className}`}
-                >
-                  <span className="block">{rating.label}</span>
-                  <span className="block text-xs font-normal">
-                    {rating.description}
-                  </span>
-                </button>
-              ))}
+        <div
+          key={currentFlashcard._id}
+          className={`review-card relative z-10 flex min-h-72 flex-col rounded-xl border border-gray-300 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-950 ${
+            isExiting ? "review-card--exiting" : ""
+          }`}
+        >
+          <h2 className="text-center text-2xl font-semibold">
+            {currentFlashcard.word}
+          </h2>
+
+          {isAnswerVisible ? (
+            <div className="review-answer mt-5 flex flex-1 flex-col">
+              <div className="flex-1">
+                <WordCard
+                  word=""
+                  meanings={groupDefinitionsByPartOfSpeech(
+                    currentFlashcard.definitions,
+                  )}
+                />
+              </div>
+              <div className="mt-6 grid gap-2 sm:grid-cols-3">
+                {ratings.map((rating) => (
+                  <button
+                    key={rating.value}
+                    type="button"
+                    disabled={isReviewing}
+                    onClick={() => submitReview(rating.value)}
+                    className={`rounded-lg border px-3 py-2 font-medium disabled:cursor-wait disabled:opacity-60 ${rating.className}`}
+                  >
+                    <span className="block">{rating.label}</span>
+                    <span className="block text-xs font-normal">
+                      {rating.description}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setIsAnswerVisible(true)}
-            className="mt-5 w-full rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-500"
-          >
-            Reveal answer
-          </button>
-        )}
+          ) : (
+            <div className="flex flex-1 items-end">
+              <button
+                type="button"
+                onClick={() => setIsAnswerVisible(true)}
+                className="w-full rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-500"
+              >
+                Reveal answer
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
