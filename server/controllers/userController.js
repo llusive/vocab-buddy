@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
-import { User } from '../models/index.js'
+import { Flashcard, User } from '../models/index.js'
 
 const getPublicUser = (user) => {
   // Saved documents may contain the selected password field after login/save.
@@ -203,8 +203,7 @@ const updatePassword = (req, res, next) => {
     });
 };
 
-const deleteUser = (req, res, next) => {
-  // deletes an existing user
+const deleteUser = async (req, res, next) => {
   if (!mongoose.isValidObjectId(req.params.userId)) {
     return res.status(400).send({ result: 400, error: 'Invalid user ID' });
   }
@@ -213,17 +212,21 @@ const deleteUser = (req, res, next) => {
     return;
   }
 
-  User.findByIdAndDelete(req.params.userId)
-    .select('-password')
-    .then(user => {
-      if (!user) {
-        return res.status(404).send({ result: 404, error: 'User not found' });
-      }
-      res.status(200).send({ result: 200, data: user });
-    })
-    .catch(err => {
-      next(err);
-    });
+  try {
+    const user = await User.findByIdAndDelete(req.params.userId)
+      .select('-password');
+
+    if (!user) {
+      return res.status(404).send({ result: 404, error: 'User not found' });
+    }
+
+    // MongoDB has no foreign-key cascade, so owned data is removed explicitly.
+    await Flashcard.deleteMany({ userId: req.params.userId });
+
+    res.status(200).send({ result: 200, data: user });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export {

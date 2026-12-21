@@ -1,19 +1,25 @@
 import { useEffect, useState } from "react";
 import {
-  BookmarkSquareIcon,
+  ArrowPathIcon,
+  ChartBarIcon,
   Cog6ToothIcon,
   MagnifyingGlassIcon,
+  RectangleStackIcon
 } from "@heroicons/react/24/outline";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useUserContext } from "./context/userContext.js";
 import { apiFetch } from "./api";
-import SavedWordsTab from "./dashboard/SavedWordsTab";
+import FlashcardsTab from "./dashboard/FlashcardsTab";
+import ReviewTab from "./dashboard/ReviewTab";
 import SearchTab from "./dashboard/SearchTab";
 import SettingsTab from "./dashboard/SettingsTab";
+import StatsTab from "./dashboard/StatsTab";
 
 const tabs = [
   { id: "search", label: "Search", Icon: MagnifyingGlassIcon },
-  { id: "saved-words", label: "Saved Words", Icon: BookmarkSquareIcon },
+  { id: "flashcards", label: "Flashcards", Icon: RectangleStackIcon },
+  { id: "review", label: "Review", Icon: ArrowPathIcon },
+  { id: "stats", label: "Stats", Icon: ChartBarIcon },
   { id: "settings", label: "Settings", Icon: Cog6ToothIcon },
 ];
 
@@ -23,9 +29,9 @@ export default function Dashboard() {
   // The URL, rather than local state, is the source of truth for the active tab.
   const validTab = tabs.some(({ id }) => id === tab);
   const activeTab = validTab ? tab : "settings";
-  const [savedWords, setSavedWords] = useState([]);
-  const [isLoadingSavedWords, setIsLoadingSavedWords] = useState(true);
-  const [savedWordsError, setSavedWordsError] = useState("");
+  const [flashcards, setFlashcards] = useState([]);
+  const [isLoadingFlashcards, setIsLoadingFlashcards] = useState(true);
+  const [flashcardsError, setFlashcardsError] = useState("");
   const {
     currentUser,
     isAuthLoading,
@@ -42,39 +48,47 @@ export default function Dashboard() {
       return;
     }
 
-    const loadSavedWords = async () => {
-      setIsLoadingSavedWords(true);
-      setSavedWordsError("");
+    const loadFlashcards = async () => {
+      setIsLoadingFlashcards(true);
+      setFlashcardsError("");
 
       try {
-        const response = await apiFetch("/api/savedWords", {
+        const response = await apiFetch("/api/flashcards", {
           credentials: "include",
         });
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.error || "Unable to load saved words.");
+          throw new Error(result.error || "Unable to load flashcards.");
         }
 
-        setSavedWords(result.data);
+        setFlashcards(result.data);
       } catch (requestError) {
-        setSavedWordsError(requestError.message);
+        setFlashcardsError(requestError.message);
       } finally {
-        setIsLoadingSavedWords(false);
+        setIsLoadingFlashcards(false);
       }
     };
 
-    loadSavedWords();
+    loadFlashcards();
   }, [currentUserId, isAuthLoading]);
 
-  // Keep Search and Saved Words in sync after mutations without refetching.
-  const addSavedWord = (savedWord) => {
-    setSavedWords((words) => [...words, savedWord]);
+  // Keep Search and Flashcards in sync after mutations without refetching.
+  const addFlashcard = (flashcard) => {
+    setFlashcards((cards) => [...cards, flashcard]);
   };
 
-  const removeSavedWord = (savedWordId) => {
-    setSavedWords((words) =>
-      words.filter((word) => word._id !== savedWordId),
+  const removeFlashcard = (flashcardId) => {
+    setFlashcards((cards) =>
+      cards.filter((card) => card._id !== flashcardId),
+    );
+  };
+
+  const updateReviewedFlashcard = (reviewedFlashcard) => {
+    setFlashcards((cards) =>
+      cards.map((card) =>
+        card._id === reviewedFlashcard._id ? reviewedFlashcard : card,
+      ),
     );
   };
 
@@ -120,18 +134,32 @@ export default function Dashboard() {
           {activeTab === "search" && (
             <SearchTab
               currentUser={currentUser}
-              savedWords={savedWords}
-              isLoadingSavedWords={isLoadingSavedWords}
-              savedWordsError={savedWordsError}
-              onSavedWordAdded={addSavedWord}
+              flashcards={flashcards}
+              isLoadingFlashcards={isLoadingFlashcards}
+              flashcardsError={flashcardsError}
+              onFlashcardAdded={addFlashcard}
             />
           )}
-          {activeTab === "saved-words" && (
-            <SavedWordsTab
-              savedWords={savedWords}
-              isLoadingSavedWords={isLoadingSavedWords}
-              savedWordsError={savedWordsError}
-              onSavedWordDeleted={removeSavedWord}
+          {activeTab === "flashcards" && (
+            <FlashcardsTab
+              flashcards={flashcards}
+              isLoadingFlashcards={isLoadingFlashcards}
+              flashcardsError={flashcardsError}
+              onFlashcardDeleted={removeFlashcard}
+            />
+          )}
+          {activeTab === "review" && (
+            <ReviewTab
+              flashcards={flashcards}
+              isLoadingFlashcards={isLoadingFlashcards}
+              onFlashcardReviewed={updateReviewedFlashcard}
+            />
+          )}
+          {activeTab === "stats" && (
+            <StatsTab
+              flashcards={flashcards}
+              isLoadingFlashcards={isLoadingFlashcards}
+              flashcardsError={flashcardsError}
             />
           )}
           {activeTab === "settings" && (

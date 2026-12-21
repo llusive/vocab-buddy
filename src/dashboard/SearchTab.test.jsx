@@ -15,7 +15,7 @@ const dictionaryEntry = {
   }],
 };
 
-const createFetchMock = (savedWords = []) => {
+const createFetchMock = (flashcards = []) => {
   return vi.fn((url) => {
     if (String(url).includes('dictionaryapi.dev')) {
       return Promise.resolve({
@@ -24,14 +24,14 @@ const createFetchMock = (savedWords = []) => {
       });
     }
 
-    if (url === '/api/savedWords/create') {
+    if (url === '/api/flashcards/create') {
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve({
           data: {
-            _id: 'saved-word-id',
+            _id: 'flashcard-id',
             word: 'hello',
-            definitions: savedWords,
+            definitions: flashcards,
           },
         }),
       });
@@ -51,10 +51,10 @@ describe('SearchTab', () => {
     render(
       <SearchTab
         currentUser={{ _id: 'user-id' }}
-        savedWords={[]}
-        isLoadingSavedWords={false}
-        savedWordsError=""
-        onSavedWordAdded={vi.fn()}
+        flashcards={[]}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardAdded={vi.fn()}
       />,
     );
 
@@ -74,10 +74,10 @@ describe('SearchTab', () => {
     render(
       <SearchTab
         currentUser={{ _id: 'user-id' }}
-        savedWords={[]}
-        isLoadingSavedWords={false}
-        savedWordsError=""
-        onSavedWordAdded={vi.fn()}
+        flashcards={[]}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardAdded={vi.fn()}
       />,
     );
 
@@ -89,7 +89,7 @@ describe('SearchTab', () => {
     ).toContain('Dictionary unavailable.');
   });
 
-  test('shows a saved-word API error', async () => {
+  test('shows a flashcard API error', async () => {
     vi.stubGlobal('fetch', vi.fn((url) => {
       if (String(url).includes('dictionaryapi.dev')) {
         return Promise.resolve({
@@ -108,17 +108,17 @@ describe('SearchTab', () => {
     render(
       <SearchTab
         currentUser={{ _id: 'user-id' }}
-        savedWords={[]}
-        isLoadingSavedWords={false}
-        savedWordsError=""
-        onSavedWordAdded={vi.fn()}
+        flashcards={[]}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardAdded={vi.fn()}
       />,
     );
 
     await user.type(screen.getByRole('searchbox'), 'hello');
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await user.click(
-      await screen.findByRole('button', { name: 'Save word' }),
+      await screen.findByRole('button', { name: 'Save flashcard' }),
     );
 
     expect(
@@ -126,17 +126,17 @@ describe('SearchTab', () => {
     ).toContain('Unable to save.');
   });
 
-  test('marks an existing saved word as saved', async () => {
+  test('marks an existing flashcard as saved', async () => {
     vi.stubGlobal('fetch', createFetchMock());
     const user = userEvent.setup();
 
     render(
       <SearchTab
         currentUser={{ _id: 'user-id' }}
-        savedWords={[{ word: 'hello' }]}
-        isLoadingSavedWords={false}
-        savedWordsError=""
-        onSavedWordAdded={vi.fn()}
+        flashcards={[{ word: 'hello' }]}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardAdded={vi.fn()}
       />,
     );
 
@@ -153,19 +153,19 @@ describe('SearchTab', () => {
     expect(savedButton.disabled).toBe(true);
   });
 
-  test('saves a new word and reports it to the parent', async () => {
+  test('saves a new flashcard and reports it to the parent', async () => {
     const fetchMock = createFetchMock();
     vi.stubGlobal('fetch', fetchMock);
-    const onSavedWordAdded = vi.fn();
+    const onFlashcardAdded = vi.fn();
     const user = userEvent.setup();
 
     render(
       <SearchTab
         currentUser={{ _id: 'user-id' }}
-        savedWords={[]}
-        isLoadingSavedWords={false}
-        savedWordsError=""
-        onSavedWordAdded={onSavedWordAdded}
+        flashcards={[]}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+        onFlashcardAdded={onFlashcardAdded}
       />,
     );
 
@@ -175,18 +175,18 @@ describe('SearchTab', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await user.click(
-      await screen.findByRole('button', { name: 'Save word' }),
+      await screen.findByRole('button', { name: 'Save flashcard' }),
     );
 
     await waitFor(() => {
-      expect(onSavedWordAdded).toHaveBeenCalledOnce();
+      expect(onFlashcardAdded).toHaveBeenCalledOnce();
     });
 
     expect(
-      screen.getByText('"hello" saved.'),
+      screen.getByText('"hello" saved as a flashcard.'),
     ).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/savedWords/create',
+      '/api/flashcards/create',
       expect.objectContaining({
         method: 'POST',
         credentials: 'include',

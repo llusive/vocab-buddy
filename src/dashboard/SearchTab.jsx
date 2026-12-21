@@ -5,14 +5,14 @@ import WordCard from "./WordCard";
 
 export default function SearchTab({
   currentUser,
-  savedWords,
-  isLoadingSavedWords,
-  savedWordsError,
-  onSavedWordAdded,
+  flashcards,
+  isLoadingFlashcards,
+  flashcardsError,
+  onFlashcardAdded,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [dictionaryUrl, setDictionaryUrl] = useState(null);
-  const [savingWord, setSavingWord] = useState("");
+  const [savingFlashcard, setSavingFlashcard] = useState("");
   const [saveError, setSaveError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
   const {
@@ -26,9 +26,9 @@ export default function SearchTab({
     : [];
 
   // A set keeps duplicate checks constant-time and case-insensitive.
-  const savedWordNames = new Set(
-    savedWords.map((savedWord) =>
-      savedWord.word.trim().toLowerCase(),
+  const flashcardNames = new Set(
+    flashcards.map((flashcard) =>
+      flashcard.word.trim().toLowerCase(),
     ),
   );
 
@@ -42,8 +42,8 @@ export default function SearchTab({
     );
   };
 
-  const saveWord = async (entry) => {
-    setSavingWord(entry.word);
+  const saveFlashcard = async (entry) => {
+    setSavingFlashcard(entry.word);
     setSaveError("");
     setSaveMessage("");
 
@@ -56,7 +56,7 @@ export default function SearchTab({
         })),
       );
 
-      const response = await apiFetch("/api/savedWords/create", {
+      const response = await apiFetch("/api/flashcards/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -69,15 +69,15 @@ export default function SearchTab({
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Unable to save word.");
+        throw new Error(result.error || "Unable to save flashcard.");
       }
 
-      onSavedWordAdded(result.data);
-      setSaveMessage(`"${entry.word}" saved.`);
+      onFlashcardAdded(result.data);
+      setSaveMessage(`"${entry.word}" saved as a flashcard.`);
     } catch (requestError) {
       setSaveError(requestError.message);
     } finally {
-      setSavingWord("");
+      setSavingFlashcard("");
     }
   };
 
@@ -114,9 +114,9 @@ export default function SearchTab({
           {saveError}
         </p>
       )}
-      {savedWordsError && (
+      {flashcardsError && (
         <p role="alert" className="text-red-600 dark:text-red-400">
-          {savedWordsError}
+          {flashcardsError}
         </p>
       )}
       {saveMessage && (
@@ -132,21 +132,21 @@ export default function SearchTab({
           action={
             <button
               type="button"
-              onClick={() => saveWord(entry)}
+              onClick={() => saveFlashcard(entry)}
               disabled={
-                isLoadingSavedWords ||
-                savingWord === entry.word ||
-                savedWordNames.has(entry.word.trim().toLowerCase())
+                isLoadingFlashcards ||
+                savingFlashcard === entry.word ||
+                flashcardNames.has(entry.word.trim().toLowerCase())
               }
               className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isLoadingSavedWords
+              {isLoadingFlashcards
                 ? "Checking..."
-                : savingWord === entry.word
-                  ? "Saving word..."
-                  : savedWordNames.has(entry.word.trim().toLowerCase())
+                : savingFlashcard === entry.word
+                  ? "Saving flashcard..."
+                  : flashcardNames.has(entry.word.trim().toLowerCase())
                     ? "Saved"
-                    : "Save word"}
+                    : "Save flashcard"}
             </button>
           }
         />

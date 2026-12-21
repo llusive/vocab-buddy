@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
-import savedWordRoutes from './routes/savedWordRoutes.js';
+import flashcardRoutes from './routes/flashcardRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 
 const app = express();
@@ -36,7 +36,7 @@ app.get("/", (req, res) => {
 
 // routes
 app.use("/api/users", userRoutes);
-app.use("/api/savedWords", savedWordRoutes);
+app.use("/api/flashcards", flashcardRoutes);
 
 // Final API fallback after no route matched.
 app.use((req, res) => {

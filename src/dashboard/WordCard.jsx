@@ -6,7 +6,7 @@ export default function WordCard({
 }) {
   return (
     <article className="space-y-3 text-left">
-      <h2 className="text-xl font-semibold">{word}</h2>
+      {word && <h2 className="text-xl font-semibold">{word}</h2>}
       {phonetic && (
         <p className="text-gray-500 dark:text-gray-400">
           {phonetic}
