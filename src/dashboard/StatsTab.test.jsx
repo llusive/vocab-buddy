@@ -1,6 +1,10 @@
-import { describe, expect, test } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
 import StatsTab from './StatsTab';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('StatsTab', () => {
   test('shows aggregate flashcard statistics', () => {
@@ -10,7 +14,8 @@ describe('StatsTab', () => {
           {
             reviewCount: 3,
             lapseCount: 1,
-            streak: 2,
+            streak: 0,
+            bestStreak: 5,
             reviewIntervalDays: 2,
             nextReviewAt: new Date(0).toISOString(),
           },
@@ -18,6 +23,7 @@ describe('StatsTab', () => {
             reviewCount: 1,
             lapseCount: 0,
             streak: 1,
+            bestStreak: 2,
             reviewIntervalDays: 1,
             nextReviewAt: new Date('2999-01-01').toISOString(),
           },
@@ -25,6 +31,7 @@ describe('StatsTab', () => {
             reviewCount: 0,
             lapseCount: 0,
             streak: 0,
+            bestStreak: 0,
             reviewIntervalDays: 0,
             nextReviewAt: new Date(0).toISOString(),
           },
@@ -44,9 +51,9 @@ describe('StatsTab', () => {
     expect(screen.getByText('Average interval').nextElementSibling.textContent)
       .toBe('1.5 days');
     expect(screen.getByText('Active streaks').nextElementSibling.textContent)
-      .toBe('2');
+      .toBe('1');
     expect(screen.getByText('Longest streak').nextElementSibling.textContent)
-      .toBe('2');
+      .toBe('5');
     expect(screen.getByText('2 reviewed at least once')).toBeTruthy();
   });
 
@@ -84,5 +91,33 @@ describe('StatsTab', () => {
     expect(
       screen.getByText('Save your first flashcard to start tracking progress.'),
     ).toBeTruthy();
+  });
+
+  test('updates the due count as time passes', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+
+    render(
+      <StatsTab
+        flashcards={[{
+          nextReviewAt: new Date('2026-01-01T00:00:30Z').toISOString(),
+          reviewCount: 0,
+          lapseCount: 0,
+          streak: 0,
+          bestStreak: 0,
+          reviewIntervalDays: 0,
+        }]}
+        isLoadingFlashcards={false}
+        flashcardsError=""
+      />,
+    );
+
+    expect(screen.getByText('Due now').nextElementSibling.textContent).toBe('0');
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(screen.getByText('Due now').nextElementSibling.textContent).toBe('1');
   });
 });

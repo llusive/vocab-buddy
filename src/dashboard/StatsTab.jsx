@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const StatCard = ({ label, value, detail }) => (
   <div className="rounded-lg border border-gray-300 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900">
@@ -25,7 +25,16 @@ export default function StatsTab({
   isLoadingFlashcards,
   flashcardsError,
 }) {
-  const [statsTime] = useState(() => Date.now());
+  const [statsTime, setStatsTime] = useState(() => Date.now());
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setStatsTime(Date.now());
+    }, 60_000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
   const totalCards = flashcards.length;
   const reviewedCards = flashcards.filter(
     (flashcard) => Number(flashcard.reviewCount) > 0,
@@ -47,7 +56,7 @@ export default function StatsTab({
   ).length;
   const longestStreak = flashcards.reduce(
     (longest, flashcard) =>
-      Math.max(longest, Number(flashcard.streak || 0)),
+      Math.max(longest, Number(flashcard.bestStreak || 0)),
     0,
   );
   const reviewedIntervals = flashcards
@@ -108,7 +117,7 @@ export default function StatsTab({
         <StatCard
           label="Longest streak"
           value={longestStreak}
-          detail="Consecutive Good reviews"
+          detail="Best streak on any card"
         />
       </div>
 

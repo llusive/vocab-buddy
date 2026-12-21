@@ -21,6 +21,7 @@ const flashcardSchema = new Schema({
   lastReviewedAt: { type: Date, default: null },
   reviewIntervalDays: { type: Number, default: 0, min: 0 },
   streak: { type: Number, default: 0, min: 0 },
+  bestStreak: { type: Number, default: 0, min: 0 },
   reviewCount: { type: Number, default: 0, min: 0 },
   lapseCount: { type: Number, default: 0, min: 0 },
   createdAt: { type: Date, default: Date.now }

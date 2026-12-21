@@ -108,6 +108,10 @@ const reviewFlashcard = async (req, res, next) => {
         flashcard.reviewIntervalDays * 2
       );
       flashcard.streak += 1;
+      flashcard.bestStreak = Math.max(
+        Number(flashcard.bestStreak || 0),
+        flashcard.streak
+      );
     }
 
     flashcard.lastReviewedAt = now;

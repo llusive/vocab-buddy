@@ -250,6 +250,7 @@ test('creates a flashcard for an existing user', async () => {
   assert.equal(response.body.data.lastReviewedAt, null);
   assert.equal(response.body.data.reviewIntervalDays, 0);
   assert.equal(response.body.data.streak, 0);
+  assert.equal(response.body.data.bestStreak, 0);
   assert.equal(response.body.data.reviewCount, 0);
   assert.equal(response.body.data.lapseCount, 0);
 });
@@ -333,7 +334,25 @@ test('lists due flashcards and schedules reviews by rating', async () => {
   assert.equal(goodReview.body.data.reviewCount, 3);
   assert.equal(goodReview.body.data.reviewIntervalDays, 2);
   assert.equal(goodReview.body.data.streak, 1);
+  assert.equal(goodReview.body.data.bestStreak, 1);
   assert.ok(new Date(goodReview.body.data.nextReviewAt) > new Date());
+
+  await Flashcard.findByIdAndUpdate(
+    flashcardId,
+    { nextReviewAt: new Date(0) }
+  );
+
+  const failedReview = await agent
+    .post(`/api/flashcards/${flashcardId}/review`)
+    .send({ rating: 'bad' });
+
+  assert.equal(failedReview.body.data.streak, 0);
+  assert.equal(failedReview.body.data.bestStreak, 1);
+
+  await Flashcard.findByIdAndUpdate(
+    flashcardId,
+    { nextReviewAt: new Date('2999-01-01') }
+  );
 
   const noLongerDue = await agent.get('/api/flashcards/due');
   assert.deepEqual(noLongerDue.body.data, []);
