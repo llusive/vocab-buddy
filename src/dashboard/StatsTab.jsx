@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 
-const StatCard = ({ label, value, detail }) => (
-  <div className="rounded-lg border border-gray-300 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900">
+const StatCard = ({ label, value, detail, index }) => (
+  <div
+    className="stats-card rounded-lg border border-gray-300 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900"
+    style={{ "--card-delay": `${index * 45}ms` }}
+  >
     <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
     <p className="mt-1 text-2xl font-semibold text-gray-950 dark:text-white">
       {value}
@@ -90,31 +93,37 @@ export default function StatsTab({
 
       <div className="grid grid-cols-2 gap-3">
         <StatCard
+          index={0}
           label="Total cards"
           value={totalCards}
           detail={`${reviewedCards} reviewed at least once`}
         />
         <StatCard
+          index={1}
           label="Due now"
           value={dueCards}
           detail={dueCards === 0 ? "All caught up" : "Ready to review"}
         />
         <StatCard
+          index={2}
           label="Total reviews"
           value={totalReviews}
           detail={`${totalLapses} ${totalLapses === 1 ? "lapse" : "lapses"}`}
         />
         <StatCard
+          index={3}
           label="Average interval"
           value={formatInterval(averageInterval)}
           detail="Across reviewed cards"
         />
         <StatCard
+          index={4}
           label="Active streaks"
           value={activeStreakCards}
           detail="Cards with a current streak"
         />
         <StatCard
+          index={5}
           label="Longest streak"
           value={longestStreak}
           detail="Best streak on any card"

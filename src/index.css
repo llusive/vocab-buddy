@@ -131,7 +131,8 @@ p {
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.06);
 }
 
-.flashcard-list-card {
+.flashcard-list-card,
+.stats-card {
   animation: review-card-in 180ms ease-out both;
   animation-delay: var(--card-delay);
 }
@@ -176,6 +177,7 @@ p {
   .review-card,
   .review-card--exiting,
   .flashcard-list-card,
+  .stats-card,
   .review-answer,
   .review-stack-layer {
     animation: none;
