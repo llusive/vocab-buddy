@@ -10,8 +10,8 @@ HTTP-only JWT cookies.
 
 ## Design
 
-- [Vocab Buddy Figma wireframes](https://www.figma.com/design/KiYmENV5T9CyDEQiYg8SZ4/vocab-buddy?node-id=0-1&t=xA4Rry076jI7xY1E-1)
-- [Local wireframe package](docs/wireframes/README.md)
+- [Wireframes](docs/wireframes/README.md)
+- [Database](docs/database/README.md)
 
 ## How it works
 
