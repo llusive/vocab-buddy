@@ -13,6 +13,7 @@ const getFlashcards = (req, res, next) => {
 }
 
 const getDueFlashcards = (req, res, next) => {
+  // Return the oldest due cards first to keep the review queue predictable.
   Flashcard.find({
     userId: req.userId,
     nextReviewAt: { $lte: new Date() }
@@ -35,7 +36,7 @@ const createFlashcard = async (req, res, next) => {
       return res.status(404).send({ result: 404, error: 'User not found' });
     }
 
-    // The body is untrusted even when it contains a valid user ID.
+    // Only the authenticated user may create a card for the supplied owner ID.
     if (req.userId !== userId) {
       return res.status(403).send({ result: 403, error: 'Not authorized' });
     }
@@ -104,6 +105,7 @@ const reviewFlashcard = async (req, res, next) => {
 
     let intervalDays = 1;
 
+    // A bad rating returns in ten minutes; unsure uses one day; good doubles.
     if (rating === 'bad') {
       intervalDays = 10 / (24 * 60);
       flashcard.streak = 0;
@@ -143,6 +145,7 @@ const deleteFlashcard = (req, res, next) => {
   }
 
   Flashcard.findOneAndDelete({
+    // Scoping by the authenticated owner prevents deletion of another user's card.
     _id: req.params.flashcardId,
     userId: req.userId
   })

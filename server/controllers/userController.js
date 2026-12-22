@@ -39,6 +39,7 @@ const ensureUserOwnership = (req, res) => {
 };
 
 const getCurrentUser = (req, res, next) => {
+  // Authentication supplies the ID, while select keeps password hashes out of responses.
   User.findById(req.userId)
     .select('-password')
     .then(user => {
@@ -54,7 +55,7 @@ const getCurrentUser = (req, res, next) => {
 };
 
 const createUser = (req, res, next) => {
-  // creates a new user using JSON data POSTed in request body
+  // The model validates and hashes the password before the user is saved.
   new User(req.body).save()
     .then(user => res.status(201).send({ result: 201, data: getPublicUser(user) }))
     .catch(err => {
@@ -88,6 +89,7 @@ const loginUser = async (req, res, next) => {
       { expiresIn: '1h' }
     );
 
+    // Production cookies cross the Vercel/Render site boundary and require HTTPS.
     res.cookie('authToken', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -105,6 +107,7 @@ const loginUser = async (req, res, next) => {
 };
 
 const logoutUser = (req, res) => {
+  // Clear-cookie options must match the original cookie's security attributes.
   res.clearCookie('authToken', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -115,7 +118,6 @@ const logoutUser = (req, res) => {
 };
 
 const updateUser = (req, res, next) => {
-  // updates the user matching the ID from the param using JSON data POSTed in request body
   if (!mongoose.isValidObjectId(req.params.userId)) {
     return res.status(400).send({ result: 400, error: 'Invalid user ID' });
   }
