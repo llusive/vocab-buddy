@@ -6,20 +6,32 @@ review cards on a schedule, and track your progress over time.
 
 The app uses React and Vite for the frontend, Express for the API, and MongoDB
 for storage. Accounts are protected with bcrypt password hashing and
-HTTP-only JWT cookies.
+HTTP-only JWT cookies. The frontend is deployed to Vercel, the backend to
+Render, and application data is stored in MongoDB Atlas.
 
 ## Problem statement
 
-Learners often discover unfamiliar words in a dictionary but practise them
-later in a separate flashcard app. This disconnect makes it easy to forget
-words before reviewing them.
+**Problem and value:** Learners often discover unfamiliar words in a dictionary
+but practise them later in a separate flashcard app. This disconnect interrupts
+the learning workflow and makes it easier to forget words before reviewing
+them.
 
-Traditional flashcard apps are usually general-purpose and require users to
-create and organise content manually. Vocab Buddy instead focuses specifically
-on vocabulary learning by combining dictionary lookup, flashcard creation,
-scheduled review, and progress tracking in one streamlined workflow. This
-reduces setup and helps learners move directly from discovering a word to
-practising it.
+**Current state:** Learners must switch between applications and manually
+create, organise, and review flashcard content. Existing tools such as Anki and
+Quizlet provide flashcard study features, but they require a separate dictionary
+workflow and manual content creation for newly discovered words.
+
+**Desired state:** Vocab Buddy focuses specifically on vocabulary learning by
+combining dictionary lookup, flashcard creation, scheduled review, and progress
+tracking in one streamlined workflow.
+
+**Target users:** The intended users are English-language learners, including
+ESL/EFL students, and other people who are actively building their vocabulary.
+
+**Intended outcome:** Users can move directly from discovering a word to
+practising it without switching applications. The project aims to reduce setup
+time, encourage consistent review, and help learners identify words that
+require further practice.
 
 ## Design
 
@@ -29,23 +41,23 @@ practising it.
 ## System overview
 
 ```text
-Browser (React + Vite)
+Browser (React + Vite on Vercel)
         |
         | HTTP/JSON and HTTP-only auth cookie
         v
-Express API
+Express API (Render)
         |
         | Mongoose
         v
-MongoDB
+MongoDB Atlas
 ```
 
 The React frontend manages routes, forms, dashboard state, dictionary search,
 and review interactions. It sends authenticated requests to the Express API.
 The API validates requests, verifies the JWT cookie, applies account and
 flashcard rules, and reads or writes application data through Mongoose.
-MongoDB stores users and flashcards, with dictionary definitions embedded
-inside each flashcard document.
+MongoDB Atlas stores users and flashcards, with dictionary definitions
+embedded inside each flashcard document.
 
 ## How it works
 
