@@ -66,11 +66,11 @@ a Bad rating brings it back after 10 minutes.
 Review timing is stored on each flashcard as `nextReviewAt` and
 `reviewIntervalDays`:
 
-| Rating | Next review | Progress effect |
-| --- | --- | --- |
-| Good | At least 1 day; the previous interval is doubled | Increases the streak |
-| Unsure | 1 day | Resets the current streak |
-| Bad | 10 minutes | Resets the streak and increases the lapse count |
+| Rating | Next review                                      | Progress effect                                 |
+| ------ | ------------------------------------------------ | ----------------------------------------------- |
+| Good   | At least 1 day; the previous interval is doubled | Increases the streak                            |
+| Unsure | 1 day                                            | Resets the current streak                       |
+| Bad    | 10 minutes                                       | Resets the streak and increases the lapse count |
 
 A newly saved flashcard is due immediately. Only due cards are included in the
 review queue, and every rating updates the card's last review time, next review
@@ -180,14 +180,14 @@ Open `http://localhost:5173`.
 
 ### Backend: `server/.env`
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `DB_URI` | No* | MongoDB connection string |
-| `MONGODB_URI` | No* | Alternative MongoDB connection string; takes precedence over `DB_URI` |
-| `JWT_SECRET` | Yes | Secret used to sign authentication tokens |
-| `FRONTEND_URL` | Yes locally | Exact frontend origin allowed by CORS |
-| `PORT` | No | API port; defaults to `8080` |
-| `NODE_ENV` | No | Set to `development` locally and `production` on a production host |
+| Variable       | Required    | Purpose                                                               |
+| -------------- | ----------- | --------------------------------------------------------------------- |
+| `DB_URI`       | No\*        | MongoDB connection string                                             |
+| `MONGODB_URI`  | No\*        | Alternative MongoDB connection string; takes precedence over `DB_URI` |
+| `JWT_SECRET`   | Yes         | Secret used to sign authentication tokens                             |
+| `FRONTEND_URL` | Yes locally | Exact frontend origin allowed by CORS                                 |
+| `PORT`         | No          | API port; defaults to `8080`                                          |
+| `NODE_ENV`     | No          | Set to `development` locally and `production` on a production host    |
 
 `*` If neither MongoDB variable is set, the backend uses
 `mongodb://localhost/vocabBuddyDB`.
@@ -221,17 +221,17 @@ After both processes are running:
 
 ## Frontend routes
 
-| Route | Description |
-| --- | --- |
-| `/` | Redirect to sign-up |
-| `/signup` | Create an account |
-| `/signin` | Sign in |
-| `/dashboard/search` | Search the dictionary and save words |
-| `/dashboard/flashcards` | View and remove flashcards |
-| `/dashboard/review` | Review cards that are due |
-| `/dashboard/stats` | View flashcard and review statistics |
-| `/dashboard/settings` | Update or delete the account |
-| Any unknown route | Show the 404 page |
+| Route                   | Description                          |
+| ----------------------- | ------------------------------------ |
+| `/`                     | Redirect to sign-up                  |
+| `/signup`               | Create an account                    |
+| `/signin`               | Sign in                              |
+| `/dashboard/search`     | Search the dictionary and save words |
+| `/dashboard/flashcards` | View and remove flashcards           |
+| `/dashboard/review`     | Review cards that are due            |
+| `/dashboard/stats`      | View flashcard and review statistics |
+| `/dashboard/settings`   | Update or delete the account         |
+| Any unknown route       | Show the 404 page                    |
 
 ## Production deployment
 
@@ -289,25 +289,25 @@ All authenticated routes use the HTTP-only `authToken` cookie.
 
 ### Users
 
-| Method | Route | Authentication | Description |
-| --- | --- | --- | --- |
-| `POST` | `/api/users/create` | No | Create a user |
-| `POST` | `/api/users/login` | No | Sign in and set the authentication cookie |
-| `POST` | `/api/users/logout` | No | Clear the authentication cookie |
-| `GET` | `/api/users/me` | Yes | Return the authenticated user |
-| `PATCH` | `/api/users/:userId` | Yes, owner | Update profile fields |
-| `PATCH` | `/api/users/:userId/password` | Yes, owner | Update a password |
-| `DELETE` | `/api/users/:userId` | Yes, owner | Delete a user and their flashcards |
+| Method   | Route                         | Authentication | Description                               |
+| -------- | ----------------------------- | -------------- | ----------------------------------------- |
+| `POST`   | `/api/users/create`           | No             | Create a user                             |
+| `POST`   | `/api/users/login`            | No             | Sign in and set the authentication cookie |
+| `POST`   | `/api/users/logout`           | No             | Clear the authentication cookie           |
+| `GET`    | `/api/users/me`               | Yes            | Return the authenticated user             |
+| `PATCH`  | `/api/users/:userId`          | Yes, owner     | Update profile fields                     |
+| `PATCH`  | `/api/users/:userId/password` | Yes, owner     | Update a password                         |
+| `DELETE` | `/api/users/:userId`          | Yes, owner     | Delete a user and their flashcards        |
 
 ### Flashcards
 
-| Method | Route | Authentication | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/flashcards` | Yes | List the authenticated user's flashcards |
-| `GET` | `/api/flashcards/due` | Yes | List flashcards due for review |
-| `POST` | `/api/flashcards/create` | Yes | Create a flashcard |
-| `POST` | `/api/flashcards/:flashcardId/review` | Yes, owner | Record a review and schedule the next one |
-| `DELETE` | `/api/flashcards/:flashcardId` | Yes, owner | Delete a flashcard |
+| Method   | Route                                 | Authentication | Description                               |
+| -------- | ------------------------------------- | -------------- | ----------------------------------------- |
+| `GET`    | `/api/flashcards`                     | Yes            | List the authenticated user's flashcards  |
+| `GET`    | `/api/flashcards/due`                 | Yes            | List flashcards due for review            |
+| `POST`   | `/api/flashcards/create`              | Yes            | Create a flashcard                        |
+| `POST`   | `/api/flashcards/:flashcardId/review` | Yes, owner     | Record a review and schedule the next one |
+| `DELETE` | `/api/flashcards/:flashcardId`        | Yes, owner     | Delete a flashcard                        |
 
 ## Project structure
 
@@ -378,6 +378,9 @@ npm run preview
 
 - Dictionary definitions are currently limited to the English dictionary
   endpoint.
+- Dictionary may produce multiple instances of words (behaviour can be
+  replicated on the external API's own site) where the app is designed to
+  only allow for 1 instance of such words.
 - Flashcards contain definitions only; custom meanings, pronunciation audio,
   images, and tags are not supported yet.
 - Review scheduling uses a small fixed interval strategy rather than a
@@ -388,7 +391,7 @@ npm run preview
 - Email addresses are not verified.
 - Password requirements are not yet configurable or strongly enforced.
 - Password confirmation when signing up.
-- And probably more*
+- And probably more\*
 
 ### Possible improvements
 
